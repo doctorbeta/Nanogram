@@ -14,6 +14,7 @@ import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.tl.TL_keyboard;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 
@@ -184,9 +185,9 @@ public final class SaragramA11yProTools {
         boolean fa = SaragramStrings.isPersian();
         StringBuilder sb = new StringBuilder();
         int idx = 1;
-        for (TLRPC.TL_keyboardButtonRow row : markup.rows) {
+        for (TL_keyboard.KeyboardInlineButtonRow row : markup.rows) {
             if (row == null || row.buttons == null) continue;
-            for (TLRPC.KeyboardButton btn : row.buttons) {
+            for (TL_keyboard.KeyboardInlineButton btn : row.buttons) {
                 if (btn == null || TextUtils.isEmpty(btn.text)) continue;
                 if (sb.length() > 0) sb.append("، ");
                 sb.append(idx).append(". ").append(btn.text);

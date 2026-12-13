@@ -40,7 +40,6 @@ public final class SaragramUi {
 
     public static boolean isFragmentAttached(BaseFragment fragment) {
         return fragment != null
-                && !fragment.isFinishing()
                 && fragment.getFragmentView() != null
                 && isActivityUsable(fragment.getParentActivity());
     }
@@ -178,7 +177,7 @@ public final class SaragramUi {
                 return;
             }
             try {
-                BulletinFactory.of(fragment).createCopyBulletin(text).show();
+                BulletinFactory.of(fragment).createCopyBulletin(text.toString()).show();
             } catch (Throwable ignore) {
             }
         });

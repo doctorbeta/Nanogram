@@ -101,22 +101,45 @@ public final class SaragramMemberTransferHelper {
             names[i] = UserObject.getUserName(u) + uname;
         }
 
+        android.widget.LinearLayout listBox = new android.widget.LinearLayout(activity);
+        listBox.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = AndroidUtilities.dp(16);
+        listBox.setPadding(pad, AndroidUtilities.dp(8), pad, AndroidUtilities.dp(8));
+        int textColor = org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_dialogTextBlack);
+
+        for (int i = 0; i < candidates.size(); i++) {
+            final int idx = i;
+            android.widget.CheckBox cb = new android.widget.CheckBox(activity);
+            cb.setText(names[i]);
+            cb.setTextColor(textColor);
+            cb.setPadding(AndroidUtilities.dp(6), AndroidUtilities.dp(8), AndroidUtilities.dp(6), AndroidUtilities.dp(8));
+            cb.setOnCheckedChangeListener((btn, isChecked) -> {
+                if (isChecked) {
+                    int count = 0;
+                    for (boolean c : checked) if (c) count++;
+                    if (count >= MAX_SAFE_BATCH) {
+                        btn.setChecked(false);
+                        SaragramUi.showErrorBulletinSafe(fragment, fa
+                                ? ("برای جلوگیری از ریپورت، حداکثر " + MAX_SAFE_BATCH + " نفر در هر نوبت مجاز است.")
+                                : ("Maximum " + MAX_SAFE_BATCH + " users per safe batch."));
+                        return;
+                    }
+                    checked[idx] = true;
+                } else {
+                    checked[idx] = false;
+                }
+            });
+            listBox.addView(cb);
+        }
+
+        android.widget.ScrollView scroll = new android.widget.ScrollView(activity);
+        scroll.addView(listBox);
+
         AlertDialog.Builder b = new AlertDialog.Builder(activity);
         b.setTitle(fa
                 ? ("انتخاب اعضا (حداکثر " + MAX_SAFE_BATCH + " نفر)")
                 : ("Select Members (max " + MAX_SAFE_BATCH + ")"));
-        b.setMultiChoiceItems(names, checked, (dialog, which, isChecked) -> {
-            if (isChecked) {
-                int count = 0;
-                for (boolean c : checked) if (c) count++;
-                if (count > MAX_SAFE_BATCH) {
-                    checked[which] = false;
-                    SaragramUi.showErrorBulletinSafe(fragment, fa
-                            ? ("برای جلوگیری از ریپورت، حداکثر " + MAX_SAFE_BATCH + " نفر در هر نوبت مجاز است.")
-                            : ("Maximum " + MAX_SAFE_BATCH + " users per safe batch."));
-                }
-            }
-        });
+        b.setView(scroll);
         b.setPositiveButton(fa ? "انتخاب گروه/کانال مقصد" : "Choose Destination", (d, w) -> {
             List<TLRPC.User> chosen = new ArrayList<>();
             for (int i = 0; i < candidates.size(); i++) {

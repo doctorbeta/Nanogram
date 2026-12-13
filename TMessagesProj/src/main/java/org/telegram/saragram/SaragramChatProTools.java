@@ -79,10 +79,27 @@ public final class SaragramChatProTools {
                 : new String[]{"Daily (1 day)", "Weekly (7 days)", "Monthly (30 days)"};
         final int[] daysMap = new int[]{1, 7, 30};
 
+        android.widget.RadioGroup rg = new android.widget.RadioGroup(activity);
+        rg.setOrientation(android.widget.RadioGroup.VERTICAL);
+        rg.setPadding(0, AndroidUtilities.dp(10), 0, 0);
+        int txtColor = org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_dialogTextBlack);
+        for (int i = 0; i < periods.length; i++) {
+            final int idx = i;
+            android.widget.RadioButton rb = new android.widget.RadioButton(activity);
+            rb.setId(android.view.View.generateViewId());
+            rb.setText(periods[i]);
+            rb.setTextColor(txtColor);
+            rb.setChecked(i == 0);
+            rb.setOnCheckedChangeListener((btn, checked) -> {
+                if (checked) intervalDays[0] = daysMap[idx];
+            });
+            rg.addView(rb);
+        }
+        box.addView(rg);
+
         AlertDialog.Builder b = new AlertDialog.Builder(activity);
         b.setTitle(fa ? "ارسال زمان‌بندی‌شده تکرارشونده" : "Recurring Scheduled Message");
         b.setView(box);
-        b.setSingleChoiceItems(periods, 0, (d, which) -> intervalDays[0] = daysMap[which]);
         b.setPositiveButton(SaragramStrings.get("save"), (d, w) -> {
             String text = msgInput.getText() != null ? msgInput.getText().toString().trim() : "";
             if (TextUtils.isEmpty(text)) return;
@@ -163,10 +180,30 @@ public final class SaragramChatProTools {
                 ? new String[]{"همه پیام‌ها", "فقط ویس / صوت", "فقط ویدیو", "فقط عکس", "فقط گیف", "فقط لینک‌ها", "فقط فایل / سند"}
                 : new String[]{"All messages", "Voice / Audio", "Videos", "Photos", "GIFs", "Links", "Documents"};
 
+        android.widget.RadioGroup rg = new android.widget.RadioGroup(activity);
+        rg.setOrientation(android.widget.RadioGroup.VERTICAL);
+        rg.setPadding(0, AndroidUtilities.dp(10), 0, 0);
+        int txtColor = org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_dialogTextBlack);
+        for (int i = 0; i < types.length; i++) {
+            final int idx = i;
+            android.widget.RadioButton rb = new android.widget.RadioButton(activity);
+            rb.setId(android.view.View.generateViewId());
+            rb.setText(types[i]);
+            rb.setTextColor(txtColor);
+            rb.setChecked(i == 0);
+            rb.setOnCheckedChangeListener((btn, checked) -> {
+                if (checked) mediaType[0] = idx;
+            });
+            rg.addView(rb);
+        }
+        box.addView(rg);
+
+        android.widget.ScrollView scroll = new android.widget.ScrollView(activity);
+        scroll.addView(box);
+
         AlertDialog.Builder b = new AlertDialog.Builder(activity);
         b.setTitle(fa ? "فیلتر جستجوی ترکیبی داخل چت" : "Combined Chat Filter");
-        b.setView(box);
-        b.setSingleChoiceItems(types, 0, (d, which) -> mediaType[0] = which);
+        b.setView(scroll);
         b.setPositiveButton(fa ? "جستجو" : "Filter", (d, w) -> {
             String q = keywordIn.getText() != null ? keywordIn.getText().toString().trim().toLowerCase(Locale.ROOT) : "";
             List<MessageObject> matches = new ArrayList<>();

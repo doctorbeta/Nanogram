@@ -65,9 +65,11 @@ public final class SaragramNetworkProTools {
             final List<long[]> results = new ArrayList<>();
             for (int i = 0; i < snapshot.size(); i++) {
                 SharedConfig.ProxyInfo p = snapshot.get(i);
-                long ping = tcpPingMs(p.address, p.port, 2500);
-                p.ping = ping > 0 ? ping : 0;
-                p.available = ping > 0;
+                long ping = (p != null && p.settings != null) ? tcpPingMs(p.settings.getAddress(), p.settings.getPort(), 2500) : -1L;
+                if (p != null) {
+                    p.ping = ping > 0 ? ping : 0;
+                    p.available = ping > 0;
+                }
                 results.add(new long[]{i, ping > 0 ? ping : 999999L});
             }
             Collections.sort(results, (a, b) -> Long.compare(a[1], b[1]));
@@ -75,24 +77,25 @@ public final class SaragramNetworkProTools {
             StringBuilder sb = new StringBuilder();
             for (int k = 0; k < Math.min(12, results.size()); k++) {
                 SharedConfig.ProxyInfo p = snapshot.get((int) results.get(k)[0]);
+                if (p == null || p.settings == null) continue;
                 long ms = results.get(k)[1];
                 if (ms < 999999L && fastest == null) fastest = p;
-                sb.append(k + 1).append(". ").append(p.address).append(":").append(p.port).append(" — ")
+                sb.append(k + 1).append(". ").append(p.settings.getAddress()).append(":").append(p.settings.getPort()).append(" — ")
                         .append(ms < 999999L ? (ms + " ms") : (fa ? "قطع" : "Offline")).append("\n");
             }
             final SharedConfig.ProxyInfo best = fastest;
             final String report = sb.toString().trim();
             AndroidUtilities.runOnUIThread(() -> {
-                if (best != null && SaragramConfig.isProxyAutoFailoverEnabled()) {
+                if (best != null && best.settings != null && SaragramConfig.isProxyAutoFailoverEnabled()) {
                     SharedConfig.currentProxy = best;
                     SharedConfig.saveProxyList();
-                    ConnectionsManager.setProxySettings(true, best.address, best.port, best.username, best.password, best.secret);
+                    ConnectionsManager.setProxySettings(true, best.settings);
                     NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
                 }
                 AlertDialog.Builder b = new AlertDialog.Builder(activity);
                 b.setTitle(fa ? "نتیجه بنچمارک زنده پروکسی‌ها" : "Live Proxy Benchmark");
-                b.setMessage(report + (best != null
-                        ? (fa ? ("\n\nسریع‌ترین پروکسی: " + best.address + " (" + best.ping + " ms)") : ("\n\nFastest: " + best.address + " (" + best.ping + " ms)"))
+                b.setMessage(report + (best != null && best.settings != null
+                        ? (fa ? ("\n\nسریع‌ترین پروکسی: " + best.settings.getAddress() + " (" + best.ping + " ms)") : ("\n\nFastest: " + best.settings.getAddress() + " (" + best.ping + " ms)"))
                         : ""));
                 b.setPositiveButton(SaragramStrings.get("ok"), null);
                 SaragramUi.showDialogSafe(activity, fragment, b);

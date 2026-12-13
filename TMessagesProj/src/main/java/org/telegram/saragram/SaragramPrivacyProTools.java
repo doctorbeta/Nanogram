@@ -73,15 +73,18 @@ public final class SaragramPrivacyProTools {
     public static void showCamouflageDialog(Activity activity, BaseFragment fragment) {
         if (!SaragramUi.isActivityUsable(activity)) return;
         boolean fa = SaragramStrings.isPersian();
+        int cur = SaragramConfig.getAppDisguiseMode();
         CharSequence[] opts = fa
                 ? new String[]{"آیکون اصلی ساراگرام (پیش‌فرض)", "مخفی‌سازی با ظاهر ماشین‌حساب (Calculator)", "مخفی‌سازی با ظاهر یادداشت (Notes)"}
                 : new String[]{"Default Saragram Icon", "Disguise as Calculator", "Disguise as Notes"};
+        for (int i = 0; i < opts.length; i++) {
+            if (i == cur) opts[i] = "✓ " + opts[i];
+        }
         AlertDialog.Builder b = new AlertDialog.Builder(activity);
         b.setTitle(fa ? "تغییر آیکون لانچر (مخفی‌سازی)" : "Launcher App Camouflage");
-        b.setSingleChoiceItems(opts, SaragramConfig.getAppDisguiseMode(), (d, which) -> {
+        b.setItems(opts, (d, which) -> {
             SaragramConfig.setAppDisguiseMode(which);
             applyLauncherCamouflage(activity, which);
-            d.dismiss();
             SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, fa
                     ? "آیکون لانچر تغییر کرد (ممکن است چند ثانیه طول بکشد)."
                     : "Launcher icon updated (may take a few seconds).");
@@ -183,14 +186,18 @@ public final class SaragramPrivacyProTools {
     public static void showPerChatGhostScopeDialog(Activity activity, BaseFragment fragment) {
         if (!SaragramUi.isActivityUsable(activity)) return;
         boolean fa = SaragramStrings.isPersian();
+        int curScope = SaragramGhostManager.getPerChatScopeMode();
         CharSequence[] modes = fa
                 ? new String[]{"همه چت‌ها (سراسری)", "فقط چت‌های موجود در لیست حالت روح", "همه چت‌ها به جز چت‌های استثنا شده"}
                 : new String[]{"All chats (global)", "Only selected chats (whitelist)", "All except selected chats (blacklist)"};
+        CharSequence[] displayModes = new CharSequence[modes.length];
+        for (int i = 0; i < modes.length; i++) {
+            displayModes[i] = (i == curScope ? "✓ " : "") + modes[i];
+        }
         AlertDialog.Builder b = new AlertDialog.Builder(activity);
         b.setTitle(fa ? "محدوده اعمال حالت روح" : "Per-Chat Ghost Scope");
-        b.setSingleChoiceItems(modes, SaragramGhostManager.getPerChatScopeMode(), (d, which) -> {
+        b.setItems(displayModes, (d, which) -> {
             SaragramGhostManager.setPerChatScopeMode(which);
-            d.dismiss();
             SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, modes[which]);
         });
         b.setNegativeButton(SaragramStrings.get("cancel"), null);
