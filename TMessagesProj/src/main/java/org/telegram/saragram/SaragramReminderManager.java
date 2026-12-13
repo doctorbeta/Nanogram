@@ -187,6 +187,7 @@ public final class SaragramReminderManager {
     private static void promptCustomMinutes(Context context, BaseFragment fragment, int account, long dialogId, String chatTitle, int msgId, String snippet) {
         FrameLayout container = new FrameLayout(context);
         EditText input = new EditText(context);
+        SaragramUi.styleEditText(input, null);
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_NUMBER);
         input.setHint(SaragramStrings.get("reminder_custom_hint"));
@@ -253,7 +254,7 @@ public final class SaragramReminderManager {
         String formatted = formatTriggerTime(triggerAtMs);
         String msg = SaragramStrings.format("reminder_scheduled_fmt", formatted);
         if (fragment != null) {
-            BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, msg).show();
+            SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, msg);
         }
         SaragramAccessibility.announce(msg);
     }

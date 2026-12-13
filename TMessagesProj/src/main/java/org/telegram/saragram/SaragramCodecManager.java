@@ -359,7 +359,7 @@ public final class SaragramCodecManager {
                         }
                         res = autoDecode(text);
                         if (TextUtils.isEmpty(res)) {
-                            if (fragment != null) BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("codec_auto_failed")).show();
+                            if (fragment != null) SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("codec_auto_failed"));
                             return;
                         }
                         break;
@@ -376,7 +376,7 @@ public final class SaragramCodecManager {
                 showResultDialog(activity, fragment, res, onReplaceDraft);
             } catch (Throwable e) {
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("codec_failed")).show();
+                    SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("codec_failed"));
                 }
             }
         });
@@ -386,13 +386,18 @@ public final class SaragramCodecManager {
     }
 
     private static void promptAesPassword(Activity activity, BaseFragment fragment, String text, boolean encrypt, ResultCallback onReplaceDraft) {
-        EditText pw = new EditText(activity);
-        pw.setHint(SaragramStrings.get("codec_aes_pass_hint"));
-        pw.setSingleLine(true);
+        if (!SaragramUi.isActivityUsable(activity)) return;
         LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
         int pad = AndroidUtilities.dp(20);
         box.setPadding(pad, AndroidUtilities.dp(8), pad, AndroidUtilities.dp(4));
-        box.addView(pw, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        EditText pw = SaragramUi.addLabeledInput(
+                box, activity,
+                SaragramStrings.isPersian() ? "رمز عبور:" : "Password:",
+                SaragramStrings.get("codec_aes_pass_hint"),
+                android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD,
+                false
+        );
         AlertDialog.Builder b = new AlertDialog.Builder(activity);
         b.setTitle(encrypt ? "رمزنگاری AES-256" : "رمزگشایی AES-256");
         b.setView(box);
@@ -403,14 +408,11 @@ public final class SaragramCodecManager {
                 String res = encrypt ? encryptAes(text, pass) : decryptAes(text, pass);
                 showResultDialog(activity, fragment, res, onReplaceDraft);
             } catch (Throwable e) {
-                if (fragment != null) {
-                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("codec_aes_wrong_pass")).show();
-                }
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("codec_aes_wrong_pass"));
             }
         });
         b.setNegativeButton(SaragramStrings.get("cancel"), null);
-        if (fragment != null) fragment.showDialog(b.create());
-        else b.show();
+        SaragramUi.showDialogSafe(activity, fragment, b);
     }
 
     private static void showResultDialog(Activity activity, BaseFragment fragment, String result, ResultCallback onReplaceDraft) {
@@ -420,7 +422,7 @@ public final class SaragramCodecManager {
         b.setPositiveButton(SaragramStrings.get("copy_action"), (d, w) -> {
             ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("SaragramCodec", result));
-            if (fragment != null) BulletinFactory.of(fragment).createSimpleBulletin(R.raw.copy, SaragramStrings.get("profile_id_copied")).show();
+            if (fragment != null) SaragramUi.showBulletinSafe(fragment, R.raw.copy, SaragramStrings.get("profile_id_copied"));
         });
         if (onReplaceDraft != null) {
             b.setNeutralButton(SaragramStrings.get("codec_insert_chat"), (d, w) -> onReplaceDraft.onResult(result));

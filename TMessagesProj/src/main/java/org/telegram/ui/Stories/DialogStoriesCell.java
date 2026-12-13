@@ -450,11 +450,10 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         if (fragment instanceof org.telegram.ui.DialogsActivity) {
             String t = ((org.telegram.ui.DialogsActivity) fragment).getSaragramHeaderTitle();
             if (!TextUtils.isEmpty(t)) {
-                return t;
+                return org.telegram.saragram.SaragramBranding.rebrandHeader(t);
             }
         }
-        String custom = org.telegram.saragram.SaragramConfig.getCustomHeaderTitle();
-        return !TextUtils.isEmpty(custom) ? custom : org.telegram.saragram.SaragramStrings.get("app_name");
+        return org.telegram.saragram.SaragramStrings.get("app_name");
     }
 
     public void onMiniListClicked() {

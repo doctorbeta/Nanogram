@@ -36,13 +36,18 @@ public final class SaragramSttTtsHelper {
     public static void showTextToVoiceDialog(Context context, BaseFragment fragment, int account, long dialogId, String prefill) {
         if (context == null || dialogId == 0) return;
         boolean fa = SaragramStrings.isPersian();
-        EditText input = new EditText(context);
-        input.setHint(fa ? "متنی که می‌خواهید به ویس تبدیل شود بنویسید..." : "Enter text to synthesize as Voice Note...");
-        if (!TextUtils.isEmpty(prefill)) input.setText(prefill);
         LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
         int pad = AndroidUtilities.dp(20);
         box.setPadding(pad, AndroidUtilities.dp(8), pad, AndroidUtilities.dp(4));
-        box.addView(input, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        EditText input = SaragramUi.addLabeledInput(
+                box, context,
+                fa ? "متن برای تبدیل به ویس:" : "Text to synthesize:",
+                fa ? "متنی که می‌خواهید به ویس تبدیل شود بنویسید..." : "Enter text to synthesize as Voice Note...",
+                android.text.InputType.TYPE_CLASS_TEXT,
+                true
+        );
+        if (!TextUtils.isEmpty(prefill)) input.setText(prefill);
 
         AlertDialog.Builder b = new AlertDialog.Builder(context);
         b.setTitle(SaragramStrings.get("v2_tts_voice_action"));
@@ -54,15 +59,14 @@ public final class SaragramSttTtsHelper {
             }
         });
         b.setNegativeButton(SaragramStrings.get("cancel"), null);
-        if (fragment != null) fragment.showDialog(b.create()); else b.show();
+        SaragramUi.showDialogSafe(context instanceof android.app.Activity ? (android.app.Activity) context : null, fragment, b);
     }
 
     public static void synthesizeAndSendVoice(Context context, BaseFragment fragment, int account, long dialogId, String text) {
         if (context == null || TextUtils.isEmpty(text)) return;
         boolean fa = SaragramStrings.isPersian();
         if (fragment != null) {
-            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info,
-                    fa ? "در حال تولید فایل صوتی با گوینده گوشی..." : "Synthesizing voice via device TTS...").show();
+            SaragramUi.showBulletinSafe(fragment, R.raw.info, fa ? "در حال تولید فایل صوتی با گوینده گوشی..." : "Synthesizing voice via device TTS...");
         }
         File dir = new File(context.getCacheDir(), "saragram_tts");
         if (!dir.exists()) dir.mkdirs();
@@ -127,12 +131,11 @@ public final class SaragramSttTtsHelper {
         if (file == null || !file.exists()) {
             String err = fa ? "ابتدا ویس را دانلود کنید." : "Please download the voice message first.";
             SaragramAccessibility.announce(err);
-            if (fragment != null) BulletinFactory.of(fragment).createErrorBulletin(err).show();
+            if (fragment != null) SaragramUi.showErrorBulletinSafe(fragment, err);
             return;
         }
         if (fragment != null) {
-            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info,
-                    fa ? "در حال بررسی و تبدیل رایگان ویس به متن..." : "Transcribing voice note...").show();
+            SaragramUi.showBulletinSafe(fragment, R.raw.info, fa ? "در حال بررسی و تبدیل رایگان ویس به متن..." : "Transcribing voice note...");
         }
         // Trigger Telegram's free weekly quota / cached transcription if supported, or show audio metadata + duration cleanly
         String duration = SaragramVoiceControls.formatTimeSec((int) msg.getDuration());

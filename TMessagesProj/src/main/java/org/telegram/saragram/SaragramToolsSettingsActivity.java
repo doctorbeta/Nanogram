@@ -40,6 +40,9 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
     private static final int ID_QR_GENERATOR = 14;
     private static final int ID_ENTITY_EXTRACTOR = 15;
     private static final int ID_INLINE_CALC = 16;
+    private static final int ID_V21_FINANCIAL_HELPER = 618;
+    private static final int ID_V21_STORAGE_ANALYZER = 642;
+    private static final int ID_V21_STORAGE_ANALYZER_NOW = 6421;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -98,6 +101,13 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(ID_DIRECT_PHONE_CHAT, SaragramStrings.get("show_direct_phone_chat")).setChecked(SaragramConfig.isShowDirectChatByPhone()));
         items.add(UItem.asCheck(ID_QR_GENERATOR, SaragramStrings.get("show_qr_generator")).setChecked(SaragramConfig.isShowQrGenerator()));
         items.add(UItem.asCheck(ID_ENTITY_EXTRACTOR, SaragramStrings.get("entity_extractor")).setChecked(SaragramConfig.isEntityExtractorEnabled()));
+
+        items.add(UItem.asHeader(SaragramStrings.get("sec_v21_pro")));
+        items.add(UItem.asCheck(ID_V21_FINANCIAL_HELPER, SaragramStrings.get("v21_financial_helper"))
+                .setChecked(SaragramConfig.isPersianFinancialHelperEnabled()));
+        items.add(UItem.asCheck(ID_V21_STORAGE_ANALYZER, SaragramStrings.get("v21_storage_analyzer"))
+                .setChecked(SaragramConfig.isStorageAnalyzerEnabled()));
+        items.add(UItem.asButton(ID_V21_STORAGE_ANALYZER_NOW, SaragramStrings.get("v21_storage_analyzer_now")));
     }
 
     @Override
@@ -125,19 +135,27 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
             case ID_DIRECT_PHONE_CHAT: SaragramConfig.setShowDirectChatByPhone(!SaragramConfig.isShowDirectChatByPhone()); refresh(); return;
             case ID_QR_GENERATOR: SaragramConfig.setShowQrGenerator(!SaragramConfig.isShowQrGenerator()); refresh(); return;
             case ID_ENTITY_EXTRACTOR: SaragramConfig.setEntityExtractorEnabled(!SaragramConfig.isEntityExtractorEnabled()); refresh(); return;
+            case ID_V21_FINANCIAL_HELPER: SaragramConfig.setPersianFinancialHelperEnabled(!SaragramConfig.isPersianFinancialHelperEnabled()); refresh(); return;
+            case ID_V21_STORAGE_ANALYZER: SaragramConfig.setStorageAnalyzerEnabled(!SaragramConfig.isStorageAnalyzerEnabled()); refresh(); return;
+            case ID_V21_STORAGE_ANALYZER_NOW: SaragramNetworkProTools.showStorageAnalyzerDialog(getParentActivity(), this); return;
             default: return;
         }
     }
 
     private void showKeywordsDialog() {
-        if (getParentActivity() == null) return;
-        EditText input = new EditText(getParentActivity());
-        input.setText(SaragramConfig.getHighlightKeywords());
-        input.setHint("مثال: فوری، جلسه، محمد");
+        if (!SaragramUi.isActivityUsable(getParentActivity())) return;
         LinearLayout box = new LinearLayout(getParentActivity());
+        box.setOrientation(LinearLayout.VERTICAL);
         int pad = AndroidUtilities.dp(20);
         box.setPadding(pad, AndroidUtilities.dp(8), pad, AndroidUtilities.dp(4));
-        box.addView(input, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        EditText input = SaragramUi.addLabeledInput(
+                box, getParentActivity(),
+                SaragramStrings.isPersian() ? "کلمات کلیدی (با ویرگول جدا کنید):" : "Keywords (comma separated):",
+                SaragramStrings.isPersian() ? "مثال: فوری، جلسه، محمد" : "e.g. urgent, meeting, payment",
+                android.text.InputType.TYPE_CLASS_TEXT,
+                false
+        );
+        input.setText(SaragramConfig.getHighlightKeywords());
         AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
         b.setTitle(SaragramStrings.get("highlight_keywords_title"));
         b.setView(box);
@@ -146,7 +164,7 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
             refresh();
         });
         b.setNegativeButton(SaragramStrings.get("cancel"), null);
-        showDialog(b.create());
+        SaragramUi.showDialogSafe(getParentActivity(), this, b);
     }
 
     private void showSettingProfilesDialog() {
@@ -194,7 +212,7 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
                     SaragramConfig.setDisableHeavyBlur(false);
                     break;
             }
-            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, SaragramStrings.get("save")).show();
+            SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("save"));
             refresh();
         });
         b.setNegativeButton(SaragramStrings.get("cancel"), null);

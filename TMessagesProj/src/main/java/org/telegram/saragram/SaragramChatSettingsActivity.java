@@ -117,6 +117,23 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
     private static final int ID_CONFIRM_VOICE_VIDEO_MSG = 59;
     private static final int ID_DISABLE_NEXT_CHANNEL = 60;
 
+    private static final int ID_V21_MEMBER_TRANSFER = 600;
+    private static final int ID_V21_RECURRING_MSG = 601;
+    private static final int ID_V21_COMBINED_FILTER = 602;
+    private static final int ID_V21_QUICK_REPLY_VARS = 603;
+    private static final int ID_V21_UNDO_SEND = 604;
+    private static final int ID_V21_UNDO_SEND_DELAY = 6041;
+    private static final int ID_V21_SMART_TOKEN_COPY = 605;
+    private static final int ID_V21_MERGE_MESSAGES = 606;
+    private static final int ID_V21_LOCAL_AUTO_PRUNE = 607;
+    private static final int ID_V21_BOOKMARK_TAGS = 608;
+    private static final int ID_V21_EDIT_DIFF_VIEW = 609;
+    private static final int ID_V21_SCROLLABLE_PEEK = 610;
+    private static final int ID_V21_CHANNEL_CLONER = 643;
+    private static final int ID_V21_CHANNEL_CLONER_SIG = 6431;
+    private static final int ID_V21_CROSS_ACCOUNT_FWD = 644;
+    private static final int ID_V21_HASHTAG_INDEX = 647;
+
     @Override
     protected boolean useSimpleActionBar() {
         return true;
@@ -265,6 +282,45 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isConfirmBeforeVoiceVideoMsg()));
         items.add(UItem.asCheck(ID_DISABLE_NEXT_CHANNEL, SaragramStrings.get("disable_next_channel"))
                 .setChecked(SaragramConfig.isDisableNextChannelSwipe()));
+
+        items.add(UItem.asHeader(SaragramStrings.get("sec_v21_pro")));
+        items.add(UItem.asCheck(ID_V21_MEMBER_TRANSFER, SaragramStrings.get("v21_member_transfer"))
+                .setChecked(SaragramConfig.isSafeMemberTransferEnabled()));
+        items.add(UItem.asCheck(ID_V21_RECURRING_MSG, SaragramStrings.get("v21_recurring_msg"))
+                .setChecked(SaragramConfig.isRecurringScheduledEnabled()));
+        items.add(UItem.asCheck(ID_V21_COMBINED_FILTER, SaragramStrings.get("v21_combined_filter"))
+                .setChecked(SaragramConfig.isCombinedChatFilterEnabled()));
+        items.add(UItem.asCheck(ID_V21_QUICK_REPLY_VARS, SaragramStrings.get("v21_quick_reply_vars"))
+                .setChecked(SaragramConfig.isSmartSnippetVarsEnabled()));
+        items.add(UItem.asCheck(ID_V21_UNDO_SEND, SaragramStrings.get("v21_undo_send"))
+                .setChecked(SaragramConfig.isUndoSendEnabled()));
+        if (SaragramConfig.isUndoSendEnabled()) {
+            items.add(UItem.asButton(ID_V21_UNDO_SEND_DELAY, SaragramStrings.get("v21_undo_send_delay"),
+                    SaragramStrings.format("voice_skip_seconds_fmt", SaragramConfig.getUndoSendDelaySeconds())));
+        }
+        items.add(UItem.asCheck(ID_V21_SMART_TOKEN_COPY, SaragramStrings.get("v21_smart_token_copy"))
+                .setChecked(SaragramConfig.isSmartTokenCopyEnabled()));
+        items.add(UItem.asCheck(ID_V21_MERGE_MESSAGES, SaragramStrings.get("v21_merge_messages"))
+                .setChecked(SaragramConfig.isMergeMessagesEnabled()));
+        items.add(UItem.asCheck(ID_V21_LOCAL_AUTO_PRUNE, SaragramStrings.get("v21_local_auto_prune"))
+                .setChecked(SaragramConfig.isLocalAutoPruneEnabled()));
+        items.add(UItem.asCheck(ID_V21_BOOKMARK_TAGS, SaragramStrings.get("v21_bookmark_tags"))
+                .setChecked(SaragramConfig.isBookmarkColorTagsEnabled()));
+        items.add(UItem.asCheck(ID_V21_EDIT_DIFF_VIEW, SaragramStrings.get("v21_edit_diff_view"))
+                .setChecked(SaragramConfig.isEditDiffViewEnabled()));
+        items.add(UItem.asCheck(ID_V21_SCROLLABLE_PEEK, SaragramStrings.get("v21_scrollable_peek"))
+                .setChecked(SaragramConfig.isScrollablePeekEnabled()));
+        items.add(UItem.asCheck(ID_V21_CHANNEL_CLONER, SaragramStrings.get("v21_channel_cloner"))
+                .setChecked(SaragramConfig.isChannelPostClonerEnabled()));
+        if (SaragramConfig.isChannelPostClonerEnabled()) {
+            String sig = SaragramConfig.getChannelClonerSignature();
+            items.add(UItem.asButton(ID_V21_CHANNEL_CLONER_SIG, SaragramStrings.get("v21_channel_cloner_sig"),
+                    sig.isEmpty() ? SaragramStrings.get("proxy_custom_source_unset") : (sig.length() > 22 ? sig.substring(0, 22) + "…" : sig)));
+        }
+        items.add(UItem.asCheck(ID_V21_CROSS_ACCOUNT_FWD, SaragramStrings.get("v21_cross_account_fwd"))
+                .setChecked(SaragramConfig.isCrossAccountForwardEnabled()));
+        items.add(UItem.asCheck(ID_V21_HASHTAG_INDEX, SaragramStrings.get("v21_hashtag_index"))
+                .setChecked(SaragramConfig.isChannelHashtagIndexEnabled()));
         items.add(UItem.asShadow(SaragramStrings.get("sec_forward_voice_info")));
     }
 
@@ -569,31 +625,122 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
             case ID_V2_QUICK_JUMP_FAB:
                 SaragramConfig.setQuickJumpFabEnabled(!SaragramConfig.isQuickJumpFabEnabled());
                 break;
+            case ID_V21_MEMBER_TRANSFER:
+                SaragramConfig.setSafeMemberTransferEnabled(!SaragramConfig.isSafeMemberTransferEnabled());
+                break;
+            case ID_V21_RECURRING_MSG:
+                SaragramConfig.setRecurringScheduledEnabled(!SaragramConfig.isRecurringScheduledEnabled());
+                break;
+            case ID_V21_COMBINED_FILTER:
+                SaragramConfig.setCombinedChatFilterEnabled(!SaragramConfig.isCombinedChatFilterEnabled());
+                break;
+            case ID_V21_QUICK_REPLY_VARS:
+                SaragramConfig.setSmartSnippetVarsEnabled(!SaragramConfig.isSmartSnippetVarsEnabled());
+                break;
+            case ID_V21_UNDO_SEND:
+                SaragramConfig.setUndoSendEnabled(!SaragramConfig.isUndoSendEnabled());
+                break;
+            case ID_V21_UNDO_SEND_DELAY:
+                showUndoSendDelayDialog();
+                return;
+            case ID_V21_SMART_TOKEN_COPY:
+                SaragramConfig.setSmartTokenCopyEnabled(!SaragramConfig.isSmartTokenCopyEnabled());
+                break;
+            case ID_V21_MERGE_MESSAGES:
+                SaragramConfig.setMergeMessagesEnabled(!SaragramConfig.isMergeMessagesEnabled());
+                break;
+            case ID_V21_LOCAL_AUTO_PRUNE:
+                SaragramConfig.setLocalAutoPruneEnabled(!SaragramConfig.isLocalAutoPruneEnabled());
+                break;
+            case ID_V21_BOOKMARK_TAGS:
+                SaragramConfig.setBookmarkColorTagsEnabled(!SaragramConfig.isBookmarkColorTagsEnabled());
+                break;
+            case ID_V21_EDIT_DIFF_VIEW:
+                SaragramConfig.setEditDiffViewEnabled(!SaragramConfig.isEditDiffViewEnabled());
+                break;
+            case ID_V21_SCROLLABLE_PEEK:
+                SaragramConfig.setScrollablePeekEnabled(!SaragramConfig.isScrollablePeekEnabled());
+                break;
+            case ID_V21_CHANNEL_CLONER:
+                SaragramConfig.setChannelPostClonerEnabled(!SaragramConfig.isChannelPostClonerEnabled());
+                break;
+            case ID_V21_CHANNEL_CLONER_SIG:
+                showChannelClonerSigDialog();
+                return;
+            case ID_V21_CROSS_ACCOUNT_FWD:
+                SaragramConfig.setCrossAccountForwardEnabled(!SaragramConfig.isCrossAccountForwardEnabled());
+                break;
+            case ID_V21_HASHTAG_INDEX:
+                SaragramConfig.setChannelHashtagIndexEnabled(!SaragramConfig.isChannelHashtagIndexEnabled());
+                break;
             default:
                 return;
         }
         listView.adapter.update(true);
     }
 
-    private void showAutoReplyTextDialog() {
-        if (getParentActivity() == null) return;
-        android.widget.FrameLayout container = new android.widget.FrameLayout(getParentActivity());
-        android.widget.EditText input = new android.widget.EditText(getParentActivity());
-        input.setText(SaragramConfig.getAutoReplyText());
-        input.setHint(SaragramStrings.get("v2_auto_reply_text"));
-        input.setTextColor(org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_dialogTextBlack));
-        container.addView(input, org.telegram.ui.Components.LayoutHelper.createFrame(
-                org.telegram.ui.Components.LayoutHelper.MATCH_PARENT,
-                org.telegram.ui.Components.LayoutHelper.WRAP_CONTENT, 0, 24, 8, 24, 0));
+    private void showUndoSendDelayDialog() {
+        if (!SaragramUi.isActivityUsable(getParentActivity())) return;
+        int[] secs = {3, 5, 8, 10};
+        CharSequence[] opts = {
+                SaragramStrings.format("voice_skip_seconds_fmt", 3),
+                SaragramStrings.format("voice_skip_seconds_fmt", 5),
+                SaragramStrings.format("voice_skip_seconds_fmt", 8),
+                SaragramStrings.format("voice_skip_seconds_fmt", 10)
+        };
         AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
-        b.setTitle(SaragramStrings.get("v2_auto_reply_text"));
-        b.setView(container);
+        b.setTitle(SaragramStrings.get("v21_undo_send_delay"));
+        b.setItems(opts, (d, which) -> {
+            SaragramConfig.setUndoSendDelaySeconds(secs[which]);
+            if (listView != null && listView.adapter != null) listView.adapter.update(true);
+        });
+        SaragramUi.showDialogSafe(getParentActivity(), this, b);
+    }
+
+    private void showChannelClonerSigDialog() {
+        if (!SaragramUi.isActivityUsable(getParentActivity())) return;
+        android.widget.LinearLayout box = new android.widget.LinearLayout(getParentActivity());
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = org.telegram.messenger.AndroidUtilities.dp(20);
+        box.setPadding(pad, org.telegram.messenger.AndroidUtilities.dp(8), pad, org.telegram.messenger.AndroidUtilities.dp(4));
+        android.widget.EditText input = SaragramUi.addLabeledInput(
+                box, getParentActivity(),
+                SaragramStrings.get("v21_channel_cloner_sig"),
+                "@MyChannel",
+                android.text.InputType.TYPE_CLASS_TEXT, false);
+        input.setText(SaragramConfig.getChannelClonerSignature());
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        b.setTitle(SaragramStrings.get("v21_channel_cloner_sig"));
+        b.setView(box);
         b.setPositiveButton(SaragramStrings.get("save"), (d, w) -> {
-            SaragramConfig.setAutoReplyText(input.getText() != null ? input.getText().toString().trim() : "");
-            listView.adapter.update(true);
+            SaragramConfig.setChannelClonerSignature(input.getText() != null ? input.getText().toString().trim() : "");
+            if (listView != null && listView.adapter != null) listView.adapter.update(true);
         });
         b.setNegativeButton(SaragramStrings.get("cancel"), null);
-        showDialog(b.create());
+        SaragramUi.showDialogSafe(getParentActivity(), this, b);
+    }
+
+    private void showAutoReplyTextDialog() {
+        if (!SaragramUi.isActivityUsable(getParentActivity())) return;
+        android.widget.LinearLayout box = new android.widget.LinearLayout(getParentActivity());
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = org.telegram.messenger.AndroidUtilities.dp(20);
+        box.setPadding(pad, org.telegram.messenger.AndroidUtilities.dp(8), pad, org.telegram.messenger.AndroidUtilities.dp(4));
+        android.widget.EditText input = SaragramUi.addLabeledInput(
+                box, getParentActivity(),
+                SaragramStrings.get("v2_auto_reply_text"),
+                SaragramStrings.get("v2_auto_reply_text"),
+                android.text.InputType.TYPE_CLASS_TEXT, true);
+        input.setText(SaragramConfig.getAutoReplyText());
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        b.setTitle(SaragramStrings.get("v2_auto_reply_text"));
+        b.setView(box);
+        b.setPositiveButton(SaragramStrings.get("save"), (d, w) -> {
+            SaragramConfig.setAutoReplyText(input.getText() != null ? input.getText().toString().trim() : "");
+            if (listView != null && listView.adapter != null) listView.adapter.update(true);
+        });
+        b.setNegativeButton(SaragramStrings.get("cancel"), null);
+        SaragramUi.showDialogSafe(getParentActivity(), this, b);
     }
 
     @Override

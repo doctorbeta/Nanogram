@@ -62,6 +62,7 @@ public final class SaragramNotesManager {
         }
         FrameLayout container = new FrameLayout(context);
         EditText input = new EditText(context);
+        SaragramUi.styleEditText(input, null);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         input.setMinLines(2);
         input.setMaxLines(6);
@@ -82,7 +83,7 @@ public final class SaragramNotesManager {
         builder.setPositiveButton(SaragramStrings.get("save"), (d, w) -> {
             setNote(dialogId, input.getText() != null ? input.getText().toString() : "");
             if (fragment != null) {
-                BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("profile_note_saved")).show();
+                SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("profile_note_saved"));
             }
             if (onSaved != null) {
                 onSaved.run();

@@ -276,6 +276,12 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
                 builder.setLooper(looper);
             }
             player = builder.build();
+            if (org.telegram.saragram.SaragramConfig.isSkipSilenceEnabled()) {
+                try {
+                    player.setSkipSilenceEnabled(true);
+                } catch (Throwable ignore) {
+                }
+            }
             player.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(C.USAGE_MEDIA)
                 .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
@@ -299,6 +305,12 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
                 audioPlayer = withSteadyPositionUpdates(new ExoPlayer.Builder(ApplicationLoader.applicationContext)
                         .setTrackSelector(trackSelector)
                         .setLoadControl(loadControl)).build();
+                if (org.telegram.saragram.SaragramConfig.isSkipSilenceEnabled()) {
+                    try {
+                        audioPlayer.setSkipSilenceEnabled(true);
+                    } catch (Throwable ignore) {
+                    }
+                }
                 audioPlayer.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)
                     .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)

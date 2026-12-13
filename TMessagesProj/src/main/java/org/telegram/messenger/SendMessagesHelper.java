@@ -4504,6 +4504,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (path != null && org.telegram.saragram.SaragramConfig.isStripPhotoExif()) {
             org.telegram.saragram.SaragramExifCleaner.stripIfEnabled(path);
         }
+        if (path != null && org.telegram.saragram.SaragramConfig.isDeepMetadataCleanerEnabled()) {
+            org.telegram.saragram.SaragramPrivacyProTools.scrubFileMetadataIfEnabled(path);
+        }
         if (message != null && photo == null && document == null && location == null) {
             if (org.telegram.saragram.SaragramConfig.isEnableInlineCalculator() && message.trim().startsWith("=")) {
                 String calcVal = org.telegram.saragram.SaragramTextTools.evaluateInlineCalc(message);

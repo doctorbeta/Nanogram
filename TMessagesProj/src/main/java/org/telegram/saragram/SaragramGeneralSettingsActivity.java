@@ -90,6 +90,8 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
     private static final int ID_HIDE_MENU_CALLS = 62;
     private static final int ID_HIDE_MENU_CONTACTS = 63;
     private static final int ID_HIDE_MENU_SAVED = 64;
+    private static final int ID_V21_LIVE_FONT_PREVIEW = 645;
+    private static final int ID_V21_AUTO_DAY_NIGHT_AMOLED = 648;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -129,6 +131,8 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(ID_FONT_WEIGHT, SaragramStrings.get("font_weight_title"), getFontWeightLabel()));
         items.add(UItem.asButton(ID_EXTENDED_FONT_SIZE, SaragramStrings.get("extended_font_size"), org.telegram.messenger.SharedConfig.fontSize + " sp"));
         items.add(UItem.asButton(ID_V2_LINE_SPACING, SaragramStrings.get("v2_line_spacing"), SaragramConfig.getPersianLineSpacingDp() + " dp"));
+        items.add(UItem.asCheck(ID_V21_LIVE_FONT_PREVIEW, SaragramStrings.get("v21_live_font_preview"))
+                .setChecked(SaragramConfig.isLiveFontPreviewEnabled()));
         items.add(UItem.asShadow(SaragramStrings.get("sec_fonts_info")));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_calendar")));
@@ -141,14 +145,10 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(SaragramStrings.get("sec_calendar_info")));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_header_chatlist")));
-        String customHeader = SaragramConfig.getCustomHeaderTitle();
-        items.add(UItem.asButton(
-                ID_CUSTOM_HEADER_TITLE,
-                SaragramStrings.get("custom_header_title"),
-                (customHeader == null || customHeader.isEmpty()) ? SaragramStrings.get("app_name") : customHeader
-        ));
         items.add(UItem.asCheck(ID_AMOLED_PITCH_BLACK, SaragramStrings.get("amoled_pitch_black"))
                 .setChecked(SaragramConfig.isAmoledPitchBlack()));
+        items.add(UItem.asCheck(ID_V21_AUTO_DAY_NIGHT_AMOLED, SaragramStrings.get("v21_auto_day_night_amoled"))
+                .setChecked(SaragramConfig.isAutoDayNightAmoledEnabled()));
         items.add(UItem.asButton(ID_BUBBLE_RADIUS, SaragramStrings.get("bubble_radius_title"), org.telegram.messenger.SharedConfig.bubbleRadius + " dp"));
         items.add(UItem.asCheck(ID_COMPACT_DIALOG_LIST, SaragramStrings.get("compact_dialog_list"))
                 .setChecked(SaragramConfig.isCompactDialogList()));
@@ -166,8 +166,6 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 SaragramConfig.getMainListWallpaperPath().isEmpty() ? SaragramStrings.get("custom_download_dir_default") : "✓"));
         items.add(UItem.asCheck(ID_V2_HIDE_BOTTOM_NAV, SaragramStrings.get("v2_hide_bottom_nav"))
                 .setChecked(SaragramConfig.isHideBottomNavLabels()));
-        items.add(UItem.asCheck(ID_SHOW_NAME_HEADER, SaragramStrings.get("show_name_in_header"))
-                .setChecked(SaragramConfig.isShowNameInHeader()));
         items.add(UItem.asCheck(ID_SHOW_UNREAD_HEADER, SaragramStrings.get("show_unread_header"))
                 .setChecked(SaragramConfig.isShowUnreadInHeader()));
         items.add(UItem.asCheck(ID_SHOW_PROXY_PING_HEADER, SaragramStrings.get("show_proxy_ping_header"))
@@ -292,9 +290,6 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 SaragramConfig.setAmoledPitchBlack(!SaragramConfig.isAmoledPitchBlack());
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didSetNewTheme, false);
                 break;
-            case ID_CUSTOM_HEADER_TITLE:
-                showCustomHeaderDialog();
-                return;
             case ID_BUBBLE_RADIUS:
                 showBubbleRadiusDialog();
                 return;
@@ -324,10 +319,6 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
             case ID_LAST_SEEN_MODE:
                 showLastSeenModeDialog();
                 return;
-            case ID_SHOW_NAME_HEADER:
-                SaragramConfig.setShowNameInHeader(!SaragramConfig.isShowNameInHeader());
-                getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
-                break;
             case ID_SHOW_UNREAD_HEADER:
                 SaragramConfig.setShowUnreadInHeader(!SaragramConfig.isShowUnreadInHeader());
                 getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
@@ -448,6 +439,13 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
             case ID_HIDE_MENU_SAVED:
                 SaragramConfig.setHideMenuSaved(!SaragramConfig.isHideMenuSaved());
                 break;
+            case ID_V21_LIVE_FONT_PREVIEW:
+                SaragramConfig.setLiveFontPreviewEnabled(!SaragramConfig.isLiveFontPreviewEnabled());
+                break;
+            case ID_V21_AUTO_DAY_NIGHT_AMOLED:
+                SaragramConfig.setAutoDayNightAmoledEnabled(!SaragramConfig.isAutoDayNightAmoledEnabled());
+                SaragramNetworkProTools.checkAutoDayNightAmoledSchedule();
+                break;
             default:
                 return;
         }
@@ -460,41 +458,121 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
     }
 
     private void showFontPickerDialog() {
-        if (getParentActivity() == null) {
+        if (!SaragramUi.isActivityUsable(getParentActivity())) {
             return;
         }
         final boolean hasCustom = SaragramFontManager.hasCustomFont(getParentActivity());
-        final ArrayList<CharSequence> labels = new ArrayList<>();
-        final ArrayList<Integer> modes = new ArrayList<>();
+        final int[] allModes = hasCustom
+                ? new int[]{
+                        SaragramConfig.FONT_DEFAULT, SaragramConfig.FONT_SYSTEM,
+                        SaragramConfig.FONT_VAZIRMATN, SaragramConfig.FONT_SAHEL,
+                        SaragramConfig.FONT_ESTEDAD, SaragramConfig.FONT_SHABNAM,
+                        SaragramConfig.FONT_NASTALIQ, SaragramConfig.FONT_GULZAR,
+                        SaragramConfig.FONT_LALEZAR, SaragramConfig.FONT_MARHEY,
+                        SaragramConfig.FONT_AMIRI,
+                        SaragramConfig.FONT_POPPINS, SaragramConfig.FONT_PLAYFAIR,
+                        SaragramConfig.FONT_DANCING,
+                        SaragramConfig.FONT_CUSTOM
+                }
+                : new int[]{
+                        SaragramConfig.FONT_DEFAULT, SaragramConfig.FONT_SYSTEM,
+                        SaragramConfig.FONT_VAZIRMATN, SaragramConfig.FONT_SAHEL,
+                        SaragramConfig.FONT_ESTEDAD, SaragramConfig.FONT_SHABNAM,
+                        SaragramConfig.FONT_NASTALIQ, SaragramConfig.FONT_GULZAR,
+                        SaragramConfig.FONT_LALEZAR, SaragramConfig.FONT_MARHEY,
+                        SaragramConfig.FONT_AMIRI,
+                        SaragramConfig.FONT_POPPINS, SaragramConfig.FONT_PLAYFAIR,
+                        SaragramConfig.FONT_DANCING
+                };
 
-        labels.add(SaragramStrings.get("font_default"));
-        modes.add(SaragramConfig.FONT_DEFAULT);
-        labels.add(SaragramStrings.get("font_system"));
-        modes.add(SaragramConfig.FONT_SYSTEM);
-        labels.add(SaragramStrings.get("font_vazirmatn"));
-        modes.add(SaragramConfig.FONT_VAZIRMATN);
-        labels.add(SaragramStrings.get("font_sahel"));
-        modes.add(SaragramConfig.FONT_SAHEL);
-        labels.add(SaragramStrings.get("font_estedad"));
-        modes.add(SaragramConfig.FONT_ESTEDAD);
-        labels.add(SaragramStrings.get("font_shabnam"));
-        modes.add(SaragramConfig.FONT_SHABNAM);
-        if (hasCustom) {
-            String cname = SaragramConfig.getCustomFontName();
-            labels.add((cname == null || cname.isEmpty()) ? SaragramStrings.get("font_custom") : cname);
-            modes.add(SaragramConfig.FONT_CUSTOM);
+        if (SaragramConfig.isLiveFontPreviewEnabled()) {
+            showLiveFontPreviewPicker(allModes);
+            return;
+        }
+
+        final ArrayList<CharSequence> labels = new ArrayList<>();
+        for (int m : allModes) {
+            labels.add(SaragramFontManager.getFontLabelForMode(m));
         }
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
         builder.setTitle(SaragramStrings.get("app_font"));
         builder.setItems(labels.toArray(new CharSequence[0]), (dialog, which) -> {
-            if (which >= 0 && which < modes.size()) {
-                SaragramConfig.setFontMode(modes.get(which));
+            if (which >= 0 && which < allModes.length) {
+                SaragramConfig.setFontMode(allModes[which]);
                 SaragramFontManager.refreshAllUi(getParentActivity());
                 listView.adapter.update(true);
             }
         });
-        showDialog(builder.create());
+        builder.setNegativeButton(SaragramStrings.get("cancel"), null);
+        SaragramUi.showDialogSafe(getParentActivity(), this, builder);
+    }
+
+    /**
+     * Feature #45: Live Font & Typography Previewer showing a sample chat bubble before applying the font.
+     */
+    private void showLiveFontPreviewPicker(final int[] allModes) {
+        final android.app.Activity act = getParentActivity();
+        if (!SaragramUi.isActivityUsable(act)) return;
+        final boolean fa = SaragramStrings.isPersian();
+        final int[] selected = new int[]{SaragramConfig.getFontMode()};
+
+        android.widget.LinearLayout root = new android.widget.LinearLayout(act);
+        root.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = org.telegram.messenger.AndroidUtilities.dp(16);
+        root.setPadding(pad, org.telegram.messenger.AndroidUtilities.dp(8), pad, org.telegram.messenger.AndroidUtilities.dp(8));
+
+        final android.widget.TextView bubble = new android.widget.TextView(act);
+        bubble.setText(fa
+                ? "سلام! این یک پیش‌نمایش زنده از فونت ساراگرام است.\nHello! Live Saragram font preview — ۱۲۳۴۵۶۷۸۹۰"
+                : "Hello! This is a live Saragram font preview.\nسلام! پیش‌نمایش زنده فونت ساراگرام — 1234567890");
+        bubble.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, org.telegram.messenger.SharedConfig.fontSize);
+        bubble.setLineSpacing(org.telegram.messenger.AndroidUtilities.dp(SaragramConfig.getPersianLineSpacingDp()), 1.0f);
+        bubble.setTextColor(org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_dialogTextBlack));
+        bubble.setPadding(org.telegram.messenger.AndroidUtilities.dp(14), org.telegram.messenger.AndroidUtilities.dp(12),
+                org.telegram.messenger.AndroidUtilities.dp(14), org.telegram.messenger.AndroidUtilities.dp(12));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setCornerRadius(org.telegram.messenger.AndroidUtilities.dp(14));
+        bg.setColor(org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_windowBackgroundGray));
+        bubble.setBackground(bg);
+        bubble.setTypeface(SaragramFontManager.loadPreviewTypeface(act, selected[0]));
+        root.addView(bubble, new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        android.widget.ScrollView sv = new android.widget.ScrollView(act);
+        android.widget.LinearLayout listBox = new android.widget.LinearLayout(act);
+        listBox.setOrientation(android.widget.LinearLayout.VERTICAL);
+        sv.addView(listBox);
+
+        for (final int m : allModes) {
+            android.widget.TextView row = new android.widget.TextView(act);
+            row.setText(SaragramFontManager.getFontLabelForMode(m));
+            row.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 15.5f);
+            row.setTextColor(org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_dialogTextBlack));
+            row.setTypeface(SaragramFontManager.loadPreviewTypeface(act, m));
+            row.setPadding(org.telegram.messenger.AndroidUtilities.dp(10), org.telegram.messenger.AndroidUtilities.dp(10),
+                    org.telegram.messenger.AndroidUtilities.dp(10), org.telegram.messenger.AndroidUtilities.dp(10));
+            row.setOnClickListener(v -> {
+                selected[0] = m;
+                bubble.setTypeface(SaragramFontManager.loadPreviewTypeface(act, m));
+            });
+            listBox.addView(row);
+        }
+        android.widget.LinearLayout.LayoutParams svLp = new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT, org.telegram.messenger.AndroidUtilities.dp(240));
+        svLp.topMargin = org.telegram.messenger.AndroidUtilities.dp(10);
+        root.addView(sv, svLp);
+
+        AlertDialog.Builder b = new AlertDialog.Builder(act);
+        b.setTitle(fa ? "انتخاب و پیش‌نمایش زنده فونت" : "Live Font Previewer");
+        b.setView(root);
+        b.setPositiveButton(SaragramStrings.get("save"), (d, w) -> {
+            SaragramConfig.setFontMode(selected[0]);
+            SaragramFontManager.refreshAllUi(act);
+            if (listView != null && listView.adapter != null) listView.adapter.update(true);
+        });
+        b.setNegativeButton(SaragramStrings.get("cancel"), null);
+        SaragramUi.showDialogSafe(act, this, b);
     }
 
     private void launchFontFilePicker() {
@@ -585,7 +663,7 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                     SaragramConfig.setMainListWallpaperPath(outFile.getAbsolutePath());
                     getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
                     if (listView != null && listView.adapter != null) listView.adapter.update(true);
-                    BulletinFactory.of(this).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("save")).show();
+                    SaragramUi.showBulletinSafe(this, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("save"));
                 } catch (Throwable ignore) {
                 }
             }
@@ -871,36 +949,6 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
             getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
             listView.adapter.update(true);
         });
-        showDialog(b.create());
-    }
-
-    private void showCustomHeaderDialog() {
-        if (getParentActivity() == null) return;
-        android.widget.FrameLayout container = new android.widget.FrameLayout(getParentActivity());
-        android.widget.EditText input = new android.widget.EditText(getParentActivity());
-        input.setSingleLine(true);
-        input.setHint(SaragramStrings.get("custom_header_hint"));
-        input.setText(SaragramConfig.getCustomHeaderTitle());
-        input.setTextColor(org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_dialogTextBlack));
-        input.setHintTextColor(org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_dialogTextHint));
-        container.addView(input, org.telegram.ui.Components.LayoutHelper.createFrame(
-                org.telegram.ui.Components.LayoutHelper.MATCH_PARENT,
-                org.telegram.ui.Components.LayoutHelper.WRAP_CONTENT, 0, 24, 8, 24, 0));
-
-        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
-        b.setTitle(SaragramStrings.get("custom_header_title"));
-        b.setView(container);
-        b.setPositiveButton(SaragramStrings.get("save"), (d, w) -> {
-            SaragramConfig.setCustomHeaderTitle(input.getText() != null ? input.getText().toString() : "");
-            getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
-            listView.adapter.update(true);
-        });
-        b.setNeutralButton(SaragramStrings.get("clear"), (d, w) -> {
-            SaragramConfig.setCustomHeaderTitle("");
-            getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
-            listView.adapter.update(true);
-        });
-        b.setNegativeButton(SaragramStrings.get("cancel"), null);
-        showDialog(b.create());
+        SaragramUi.showDialogSafe(getParentActivity(), this, b);
     }
 }

@@ -991,6 +991,74 @@ public final class SaragramStrings {
         put("last_seen_mode_default", "پیش‌فرض (ساعت و تاریخ)", "Default (Exact time)");
         put("last_seen_mode_relative", "زمان نسبی (چند دقیقه پیش اینجا بوده)", "Relative time (e.g. 5 min ago)");
         put("last_seen_mode_both", "هر دو همزمان (زمان نسبی + ساعت دقیق)", "Both (Relative + Exact time)");
+
+        // v2.1.0 Pro Suite (strictly opt-in, default OFF)
+        put("sec_v21_pro", "امکانات پیشرفته ساراگرام ۲.۱ (اختیاری)", "Saragram 2.1 Pro Features (Opt-In)");
+        put("v21_member_transfer", "انتقال امن اعضای گروه (دستی و ضد ریپورت)", "Safe Group Member Transfer (Manual & Throttled)");
+        put("v21_recurring_msg", "ارسال پیام تکرارشونده (روزانه / هفتگی / ماهانه)", "Recurring Scheduled Messages (Daily/Weekly/Monthly)");
+        put("v21_combined_filter", "فیلتر ترکیبی جستجو در چت (لینک، فایل، ویس، تاریخ)", "Combined In-Chat Filter (Links, Media, Voice, Date)");
+        put("v21_quick_reply_vars", "متغیرهای هوشمند در پاسخ‌های آماده ({name}، {date})", "Smart Variables in Quick Replies ({name}, {date})");
+        put("v21_undo_send", "تأخیر کوتاه قبل از ارسال برای لغو (Undo Send)", "Undo Send (Short Cancel Window Before Sending)");
+        put("v21_undo_send_delay", "مدت زمان لغو قبل از ارسال", "Undo Send Delay Duration");
+        put("v21_smart_token_copy", "کپی هوشمند کد تایید (OTP)، شماره کارت و شبا", "Smart Copy OTP, Card Number & IBAN from Messages");
+        put("v21_merge_messages", "ادغام چند پیام انتخاب‌شده در یک پیام یکپارچه", "Merge Selected Messages into One");
+        put("v21_local_auto_prune", "پاکسازی خودکار پیام‌های قدیمی من در چت", "Auto-Prune Old Own Messages in Chat");
+        put("v21_bookmark_tags", "برچسب رنگی بوک‌مارک‌ها (کاری، مالی، فوری، ایده)", "Color-Coded Bookmark Tags");
+        put("v21_edit_diff_view", "نمایش مقایسه تفاوت تغییرات در تاریخچه ویرایش", "Accessible Edit-History Diff View");
+        put("v21_scrollable_peek", "پیش‌نمایش اسکرول‌پذیر چت بدون سین خوردن (Peek)", "Scrollable Unread Chat Peek");
+        put("v21_channel_cloner", "بازنشر هوشمند پست کانال (تعویض آیدی منبع با امضای شما)", "Smart Channel Post Cloner (Swap Source @handle)");
+        put("v21_channel_cloner_sig", "امضای کانال شما برای بازنشر پست", "Your Channel Signature for Cloner");
+        put("v21_cross_account_fwd", "ارسال سریع پیام به پیام‌های ذخیره‌شده اکانت دیگر", "Cross-Account Quick Forward");
+        put("v21_hashtag_index", "ساخت خودکار فهرست هشتگ‌های کانال", "Channel Hashtag Index Builder");
+
+        put("v21_skip_silence", "حذف خودکار سکوت هنگام پخش ویس و پادکست (Skip Silence)", "Skip Silence in Voice & Podcast Playback");
+        put("v21_audio_timestamps", "نشانه‌گذاری زمان‌بندی (Timestamp) روی ویس‌های طولانی", "Voice Note Timestamp Bookmarks");
+        put("v21_extract_audio", "استخراج صدای ویدیو به فایل صوتی (M4A)", "Extract Audio Track from Video (M4A)");
+        put("v21_media_to_gif_sticker", "تبدیل سریع ویدیو به گیف محلی و عکس به استیکر WebP", "Quick Video-to-GIF & Photo-to-Sticker");
+        put("v21_reverse_img_search", "جستجوی معکوس عکس در اینترنت (Google Lens / Yandex)", "Reverse Image Search (Google Lens / Yandex)");
+        put("v21_manual_compressor", "فشرده‌سازی دستی عکس و کاهش حجم قبل از ارسال", "Manual Photo Quality & Size Compressor");
+        put("v21_enhanced_mini_bar", "نوار پخش‌کننده صوتی پیشرفته با کنترل‌های سریع", "Enhanced Mini Audio Player Bar");
+        put("v21_media_playlist", "پخش پیوسته موزیک‌ها و صوت‌های چت (پلی‌لیست)", "Continuous Channel/Chat Audio Playlist");
+        put("v21_quick_voice_tile", "کاشی ضبط سریع ویس در نوار بالای اندروید", "Android Quick Settings Voice Tile");
+        put("v21_channel_subfolder", "پوشه‌بندی خودکار دانلودها بر اساس نام کانال/گروه", "Auto-Sort Downloads by Channel/Group Name");
+
+        put("v21_clean_mic_guard", "محافظ ضبط ویس تمیز (قطع موقت خوانش صفحه‌خوان هنگام شروع ضبط)", "Clean-Mic Recording Guard (Silence Reader on Record)");
+        put("v21_unread_catchup", "خلاصه صوتی سریع پیام‌های خوانده‌نشده چت", "Instant Unread Messages Audio Catch-Up");
+        put("v21_concise_media_meta", "خوانش خلاصه و دقیق مدت، ابعاد و حجم رسانه", "Concise Spoken Media Duration, Size & Dimensions");
+        put("v21_quick_element_jump", "پرش سریع صفحه‌خوان بین لینک‌ها، ویس‌ها و فایل‌ها", "Quick Element Jump (Links / Voices / Media)");
+        put("v21_persian_dictation", "دستورات صوتی فارسی هنگام دیکته (خط جدید، پاک کن، ارسال)", "Persian Voice Dictation Editing Commands");
+        put("v21_bot_kbd_a11y", "دسترس‌پذیری پیشرفته دکمه‌های شیشه‌ای و کیبورد ربات‌ها", "Enhanced Bot Inline & Reply Keyboard Accessibility");
+        put("v21_per_chat_tts", "تنظیم سرعت و لحن اختصاصی خوانش صفحه‌خوان برای هر چت", "Per-Chat TTS Reading Profile");
+        put("v21_transfer_announcer", "اعلام صوتی درصد دانلود و آپلود برای صفحه‌خوان", "Accessible Transfer Progress Announcer");
+        put("v21_smart_haptics", "بازخورد ویبره هوشمند برای رویدادهای مهم چت", "Smart Haptic Feedback Patterns");
+        put("v21_clean_sr_chat", "حالت چت خلوت و بهینه ویژه کاربران صفحه‌خوان", "Clean Screen-Reader Chat Mode");
+
+        put("v21_app_camouflage", "تغییر آیکون لانچر (مخفی‌سازی ماشین‌حساب / یادداشت)", "Launcher App Camouflage (Calculator / Notes)");
+        put("v21_intruder_log", "تله متجاوز (ثبت گزارش تلاش‌های ناموفق رمز)", "Intruder Log (Record Failed PIN Attempts)");
+        put("v21_intruder_log_view", "مشاهده گزارش تلاش‌های ناموفق رمز", "View Intruder Attempt Log");
+        put("v21_per_chat_ghost", "حالت روح انتخابی برای هر چت (لیست سفید / استثنا)", "Per-Chat Selective Ghost Mode");
+        put("v21_per_chat_ghost_scope", "محدوده اعمال حالت روح انتخابی", "Per-Chat Ghost Scope Mode");
+        put("v21_phishing_shield", "سپر ضد فیشینگ لینک‌های بانکی و مشکوک ایرانی", "Iranian Banking & Scam URL Phishing Shield");
+        put("v21_deep_metadata_clean", "پاکساز عمیق متادیتای عکس و اسناد PDF قبل از ارسال", "Deep Photo & PDF Metadata Cleaner");
+        put("v21_auto_lock_timeout", "قفل خودکار ساراگرام پس از عدم فعالیت", "Auto-Lock Inactivity Timeout");
+        put("v21_destructive_guard", "تأیید دومرحله‌ای برای عملیات حساس و غیرقابل‌بازگشت", "2-Step Destructive Action Guard");
+        put("v21_anti_spam_filter", "فیلتر ضد اسپم هوشمند برای پیام‌های ناشناس", "Smart Anti-Spam Filter for Unknown DMs");
+        put("v21_session_watchdog", "نگهبان نشست‌های فعال (هشدار ورود دستگاه جدید)", "Active Session Watchdog");
+        put("v21_session_watchdog_now", "بررسی نشست‌های فعال اکنون", "Inspect Active Sessions Now");
+        put("v21_encrypted_backup", "پشتیبان‌گیری و بازیابی رمزنگاری‌شده AES-256", "AES-256 Encrypted Backup & Restore");
+        put("v21_encrypted_backup_open", "باز کردن ابزار بکاپ رمزنگاری‌شده AES-256", "Open AES-256 Encrypted Backup Tool");
+
+        put("v21_live_font_preview", "پیش‌نمایش زنده فونت روی حباب چت هنگام انتخاب", "Live Chat-Bubble Font Preview Picker");
+        put("v21_auto_day_night_amoled", "زمان‌بندی خودکار حالت مشکی مطلق AMOLED در شب", "Auto Night AMOLED Pitch-Black Schedule");
+        put("v21_proxy_auto_failover", "تعویض خودکار پروکسی به سریع‌ترین سرور", "Auto-Failover to Fastest Proxy");
+        put("v21_proxy_benchmark_now", "بنچمارک زنده همه پروکسی‌ها", "Run Live Proxy Benchmark");
+        put("v21_dc_latency_monitor", "مانیتور زنده پینگ دیتاسنترهای تلگرام (DC1 تا DC5)", "Telegram DC1–DC5 Latency Monitor");
+        put("v21_dc_monitor_now", "تست زنده پینگ دیتاسنترها (DC1–DC5)", "Test DC1–DC5 Latency Now");
+        put("v21_financial_helper", "ابزار مالی و بانکی فارسی (اعتبارسنجی کارت و تبدیل ریال/تومان)", "Persian Financial Helper (Card Luhn & Toman/Rial)");
+        put("v21_storage_analyzer", "آمارگیر مصرف حافظه و کش ساراگرام", "Storage & Cache Usage Analyzer");
+        put("v21_storage_analyzer_now", "تحلیل دقیق فضای مصرفی اکنون", "Analyze Storage Usage Now");
+        put("v21_bug_tracker", "پیگیری وضعیت گزارش باگ‌ها و پاسخ ادمین", "Track My Bug Reports & Admin Replies");
+        put("v21_my_bug_reports_btn", "مشاهده وضعیت گزارش‌های ارسالی من", "View My Submitted Bug Reports");
     }
 
     private SaragramStrings() {
@@ -1059,6 +1127,24 @@ public final class SaragramStrings {
             char c = input.charAt(i);
             if (c >= '0' && c <= '9') {
                 sb.append((char) ('۰' + (c - '0')));
+            } else {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
+    }
+
+    public static String toAsciiDigits(String input) {
+        if (TextUtils.isEmpty(input)) {
+            return input;
+        }
+        StringBuilder sb = new StringBuilder(input.length());
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            if (c >= '\u06F0' && c <= '\u06F9') {
+                sb.append((char) ('0' + (c - '\u06F0')));
+            } else if (c >= '\u0660' && c <= '\u0669') {
+                sb.append((char) ('0' + (c - '\u0660')));
             } else {
                 sb.append(c);
             }

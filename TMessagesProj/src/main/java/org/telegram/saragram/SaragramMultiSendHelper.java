@@ -35,6 +35,7 @@ public final class SaragramMultiSendHelper {
         }
         FrameLayout container = new FrameLayout(context);
         EditText input = new EditText(context);
+        SaragramUi.styleEditText(input, null);
         input.setMinLines(3);
         input.setHint(SaragramStrings.get("multi_send_msg_hint"));
         input.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
@@ -80,7 +81,7 @@ public final class SaragramMultiSendHelper {
         }
         if (ids.isEmpty()) {
             if (fragment != null) {
-                BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("multi_send_none")).show();
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("multi_send_none"));
             }
             return;
         }
@@ -100,7 +101,7 @@ public final class SaragramMultiSendHelper {
             }
             if (targets.isEmpty()) {
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("multi_send_none")).show();
+                    SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("multi_send_none"));
                 }
                 return;
             }
@@ -120,7 +121,7 @@ public final class SaragramMultiSendHelper {
                 smh.sendMessage(SendMessagesHelper.SendMessageParams.of(finalText, dialogId));
                 if (isLast && fragment != null) {
                     String done = SaragramStrings.format("multi_send_done_fmt", targets.size());
-                    BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, done).show();
+                    SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, done);
                     SaragramAccessibility.announce(done);
                 }
             }, i * 260L);

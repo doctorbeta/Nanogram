@@ -33,7 +33,7 @@ public final class SaragramChatExporter {
         }
         if (rawMessages == null || rawMessages.isEmpty()) {
             if (fragment != null) {
-                BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("chat_analytics_empty")).show();
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("chat_analytics_empty"));
             }
             return;
         }
@@ -46,7 +46,7 @@ public final class SaragramChatExporter {
         }
         if (snapshot.isEmpty()) {
             if (fragment != null) {
-                BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("chat_analytics_empty")).show();
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("chat_analytics_empty"));
             }
             return;
         }
@@ -100,10 +100,10 @@ public final class SaragramChatExporter {
                 }
                 if (ok) {
                     String msg = SaragramStrings.format("chat_export_done_fmt", snapshot.size(), fileName);
-                    BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, msg).show();
+                    SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, msg);
                     SaragramAccessibility.announce(msg);
                 } else {
-                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("chat_export_failed")).show();
+                    SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("chat_export_failed"));
                 }
             });
         });

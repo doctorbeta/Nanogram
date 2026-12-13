@@ -39,6 +39,8 @@ public class SaragramAboutSettingsActivity extends UniversalFragment {
     private static final int ID_CHANNEL = 9;
     private static final int ID_GITHUB = 10;
     private static final int ID_SECRET_ADMIN = 99;
+    private static final int ID_V21_BUG_TRACKER = 650;
+    private static final int ID_V21_MY_BUG_REPORTS = 6501;
 
     private long cachedSizeBytes = -1L;
     private boolean cleaningCache = false;
@@ -102,6 +104,11 @@ public class SaragramAboutSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isAutoCheckUpdatesEnabled()));
         items.add(UItem.asButton(ID_CHECK_UPDATE, SaragramStrings.get("check_updates_now")));
         items.add(UItem.asButton(ID_BUG_REPORT, SaragramStrings.get("bug_report_title")));
+        items.add(UItem.asCheck(ID_V21_BUG_TRACKER, SaragramStrings.get("v21_bug_tracker"))
+                .setChecked(SaragramConfig.isMyBugReportsTrackerEnabled()));
+        if (SaragramConfig.isMyBugReportsTrackerEnabled()) {
+            items.add(UItem.asButton(ID_V21_MY_BUG_REPORTS, SaragramStrings.get("v21_my_bug_reports_btn")));
+        }
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_backup")));
         String cacheVal = (cachedSizeBytes < 0 || cleaningCache)
@@ -143,6 +150,13 @@ public class SaragramAboutSettingsActivity extends UniversalFragment {
                 return;
             case ID_BUG_REPORT:
                 SaragramPanelClient.showBugReportDialog(getParentActivity(), this);
+                return;
+            case ID_V21_BUG_TRACKER:
+                SaragramConfig.setMyBugReportsTrackerEnabled(!SaragramConfig.isMyBugReportsTrackerEnabled());
+                refresh();
+                return;
+            case ID_V21_MY_BUG_REPORTS:
+                SaragramPanelClient.showMyBugReportsDialog(getParentActivity(), this);
                 return;
             case ID_QUICK_CACHE:
                 confirmAndCleanCache();
@@ -198,7 +212,7 @@ public class SaragramAboutSettingsActivity extends UniversalFragment {
                 String msg = freed > 0
                         ? SaragramStrings.format("cache_clean_done_fmt", AndroidUtilities.formatFileSize(freed))
                         : SaragramStrings.get("cache_already_clean");
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, msg).show();
+                SaragramUi.showBulletinSafe(this, R.raw.contact_check, msg);
             });
         });
         b.setNegativeButton(SaragramStrings.get("cancel"), null);
@@ -212,11 +226,11 @@ public class SaragramAboutSettingsActivity extends UniversalFragment {
         Uri uri = data.getData();
         if (requestCode == REQ_EXPORT_BACKUP) {
             if (SaragramBackupManager.exportToUri(getParentActivity(), uri)) {
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, SaragramStrings.get("backup_export_ok")).show();
+                SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("backup_export_ok"));
             }
         } else if (requestCode == REQ_IMPORT_BACKUP) {
             if (SaragramBackupManager.importFromUri(getParentActivity(), uri)) {
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, SaragramStrings.get("backup_import_ok")).show();
+                SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("backup_import_ok"));
             }
         }
     }

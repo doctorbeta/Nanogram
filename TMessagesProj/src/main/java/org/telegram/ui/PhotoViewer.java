@@ -16985,9 +16985,21 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     }
                     return;
                 } else if (imageReceiver == centerImage && currentAnimation != null) {
-                    currentAnimation.addSecondParentView(containerView);
-                    imageReceiver.setImageBitmap(currentAnimation);
-                    return;
+                    if (!currentAnimation.isRecycled()) {
+                        imageReceiver.setAllowStartAnimation(true);
+                        currentAnimation.setAllowDecodeSingleFrame(true);
+                        currentAnimation.addSecondParentView(containerView);
+                        imageReceiver.setImageBitmap(currentAnimation);
+                        if (!currentAnimation.isRunning()) {
+                            currentAnimation.start();
+                        }
+                        if (containerView != null) {
+                            containerView.invalidate();
+                        }
+                        return;
+                    } else {
+                        currentAnimation = null;
+                    }
                 } else if (sharedMediaType == MediaDataController.MEDIA_FILE) {
                     if (messageObject.canPreviewDocument()) {
                         TLRPC.Document document = messageObject.getDocument();
@@ -17074,23 +17086,34 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     parentObject = null;
                 }
                 if (videoThumb != null) {
-                    String filter = sharedMediaType == MediaDataController.MEDIA_GIF ? ImageLoader.AUTOPLAY_FILTER : null;
+                    String filter = (sharedMediaType == MediaDataController.MEDIA_GIF || (messageObject != null && messageObject.isGif())) ? ImageLoader.AUTOPLAY_FILTER : null;
                     imageReceiver.setImage(imageLocation, filter, videoThumb, null, placeHolder == null ? ImageLocation.getForObject(thumbLocation, photoObject) : null, "b", placeHolder != null ? new BitmapDrawable(placeHolder.bitmap) : null, size[0], null, parentObject, cacheOnly ? 1 : 0);
                     imageReceiver.setAllowStartAnimation(true);
+                    imageReceiver.startAnimation();
                 } else {
+                    boolean isGifMedia = sharedMediaType == MediaDataController.MEDIA_GIF || (messageObject != null && messageObject.isGif());
                     String filter;
                     if (avatarsDialogId != 0) {
                         filter = imageLocation.imageType == FileLoader.IMAGE_TYPE_ANIMATION ? ImageLoader.AUTOPLAY_FILTER : null;
+                    } else if (isGifMedia) {
+                        filter = ImageLoader.AUTOPLAY_FILTER;
                     } else {
                         filter = null;
                     }
                     boolean autoDownload = (DownloadController.getInstance(currentAccount).getAutodownloadMask() & DownloadController.AUTODOWNLOAD_TYPE_PHOTO) != 0;
-                    boolean needFullImage = autoDownload || currentIndex == index || FileLoader.getInstance(currentAccount).getPathToAttach(fileLocation).exists();
+                    boolean needFullImage = isGifMedia || autoDownload || currentIndex == index || FileLoader.getInstance(currentAccount).getPathToAttach(fileLocation).exists();
                     ImageLocation imageThumbLocation = placeHolder == null ? ImageLocation.getForObject(thumbLocation, photoObject) : null;
                     BitmapDrawable thumbPlaceHolder = placeHolder != null ? new BitmapDrawable(placeHolder.bitmap) : null;
                     int cacheType = cacheOnly ? 1 : 0;
                     ImageLocation fullImage = needFullImage ? imageLocation : null;
+                    if (isGifMedia) {
+                        imageReceiver.setAllowStartAnimation(true);
+                        imageReceiver.setAllowDecodeSingleFrame(true);
+                    }
                     imageReceiver.setImage(fullImage, filter, imageThumbLocation, "b", thumbPlaceHolder, size[0], null, parentObject, cacheType);
+                    if (isGifMedia) {
+                        imageReceiver.startAnimation();
+                    }
                     imageReceiver.setMark(needFullImage ? null : MARK_DEFERRED_IMAGE_LOADING);
                 }
             } else {
@@ -17715,7 +17738,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             if (messageObject != null) {
                 currentAnimation = object.allowTakeAnimation ? object.imageReceiver.getAnimation() : null;
                 if (currentAnimation != null) {
-                    if (messageObject.isVideo()) {
+                    if (currentAnimation.isRecycled()) {
+                        currentAnimation = null;
+                    } else if (messageObject.isVideo()) {
                         object.imageReceiver.setAllowStartAnimation(false);
                         object.imageReceiver.stopAnimation();
                         if (MediaController.getInstance().isPlayingMessage(messageObject)) {
@@ -17725,6 +17750,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                         currentAnimation = null;
                     } else if (messageObject.getWebPagePhotos(null, null).size() > 1) {
                         currentAnimation = null;
+                    } else if (messageObject.isGif()) {
+                        currentAnimation.setAllowDecodeSingleFrame(true);
+                        if (!currentAnimation.isRunning()) {
+                            currentAnimation.start();
+                        }
                     }
                 }
             } else if (pageBlocksAdapter != null) {

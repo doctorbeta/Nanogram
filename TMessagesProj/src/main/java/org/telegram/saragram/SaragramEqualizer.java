@@ -171,7 +171,7 @@ public final class SaragramEqualizer {
                 return;
             }
             if (fragment != null) {
-                BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("eq_applied")).show();
+                SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("eq_applied"));
             }
             if (onUpdated != null) {
                 onUpdated.run();
@@ -234,7 +234,7 @@ public final class SaragramEqualizer {
             SaragramConfig.setEqualizerPreset(SaragramConfig.EQ_CUSTOM);
             reapplyActive();
             if (fragment != null) {
-                BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("eq_applied")).show();
+                SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("eq_applied"));
             }
             if (onUpdated != null) {
                 onUpdated.run();

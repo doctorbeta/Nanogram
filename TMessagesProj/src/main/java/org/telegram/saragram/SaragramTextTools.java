@@ -136,7 +136,7 @@ public final class SaragramTextTools {
         final String text = cur != null ? cur.toString() : "";
         if (text.trim().isEmpty()) {
             if (fragment != null) {
-                BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("text_tools_empty")).show();
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("text_tools_empty"));
             }
             return;
         }
@@ -160,7 +160,7 @@ public final class SaragramTextTools {
                 String exprInput = text.trim().startsWith("=") ? text.trim() : ("=" + text.trim());
                 result = evaluateInlineCalc(exprInput);
                 if (result == null && fragment != null) {
-                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("text_tool_calc_invalid")).show();
+                    SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("text_tool_calc_invalid"));
                     return;
                 }
             }

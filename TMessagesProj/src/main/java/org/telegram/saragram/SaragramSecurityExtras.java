@@ -98,8 +98,7 @@ public final class SaragramSecurityExtras {
         }
         boolean fa = SaragramStrings.isPersian();
         if (fragment != null) {
-            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info,
-                    fa ? "در حال بررسی مقصد واقعی لینک..." : "Checking real destination URL...").show();
+            SaragramUi.showBulletinSafe(fragment, R.raw.info, fa ? "در حال بررسی مقصد واقعی لینک..." : "Checking real destination URL...");
         }
         new Thread(() -> {
             String resolved = resolveRedirects(shortUrl, 5);
@@ -198,7 +197,7 @@ public final class SaragramSecurityExtras {
         shakeListener = null;
     }
 
-    private static void triggerPanicLock(Activity activity) {
+    public static void triggerPanicLock(Activity activity) {
         AndroidUtilities.runOnUIThread(() -> {
             if (activity == null || activity.isFinishing()) return;
             try {

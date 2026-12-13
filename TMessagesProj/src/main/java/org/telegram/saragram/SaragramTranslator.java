@@ -43,7 +43,7 @@ public final class SaragramTranslator {
         String raw = cur != null ? cur.toString().trim() : "";
         if (raw.isEmpty()) {
             if (fragment != null) {
-                BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("outgoing_translate_empty")).show();
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("outgoing_translate_empty"));
             }
             return;
         }
@@ -72,7 +72,7 @@ public final class SaragramTranslator {
                 }
                 if (TextUtils.isEmpty(result)) {
                     if (fragment != null) {
-                        BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("gtranslate_failed")).show();
+                        SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("gtranslate_failed"));
                     }
                     return;
                 }
@@ -80,7 +80,7 @@ public final class SaragramTranslator {
                 enterView.getEditField().setSelection(result.length());
                 SaragramAccessibility.announce(SaragramStrings.get("outgoing_translate_done"));
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("outgoing_translate_done")).show();
+                    SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("outgoing_translate_done"));
                 }
             });
         });
@@ -108,7 +108,7 @@ public final class SaragramTranslator {
                 }
                 if (TextUtils.isEmpty(result)) {
                     if (fragment != null) {
-                        BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("gtranslate_failed")).show();
+                        SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("gtranslate_failed"));
                     }
                     return;
                 }
@@ -123,7 +123,7 @@ public final class SaragramTranslator {
                 builder.setPositiveButton(SaragramStrings.get("copy_action"), (d, w) -> {
                     AndroidUtilities.addToClipboard(result);
                     if (fragment != null) {
-                        BulletinFactory.of(fragment).createCopyBulletin(SaragramStrings.get("profile_id_copied")).show();
+                        SaragramUi.showCopyBulletinSafe(fragment, SaragramStrings.get("profile_id_copied"));
                     }
                     SaragramAccessibility.announce(SaragramStrings.get("profile_id_copied"));
                 });

@@ -46,8 +46,7 @@ public final class SaragramRangeCleanerHelper {
             ArrayList<Integer> ids = collectMatchingIds(loadedMessages, which);
             if (ids.isEmpty()) {
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info,
-                            fa ? "پیامی از شما با این فیلتر در صفحه فعلی پیدا نشد." : "No matching messages found.").show();
+                    SaragramUi.showBulletinSafe(fragment, R.raw.info, fa ? "پیامی از شما با این فیلتر در صفحه فعلی پیدا نشد." : "No matching messages found.");
                 }
                 return;
             }
@@ -60,8 +59,7 @@ public final class SaragramRangeCleanerHelper {
                     .setPositiveButton(fa ? "حذف شود" : "Delete", (cd, cw) -> {
                         MessagesController.getInstance(account).deleteMessages(ids, null, null, dialogId, 0, true, 0);
                         if (fragment != null) {
-                            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check,
-                                    fa ? (ids.size() + " پیام پاکسازی شد.") : ("Deleted " + ids.size() + " messages.")).show();
+                            SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, fa ? (ids.size() + " پیام پاکسازی شد.") : ("Deleted " + ids.size() + " messages."));
                         }
                     })
                     .setNegativeButton(SaragramStrings.get("cancel"), null)

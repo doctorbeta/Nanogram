@@ -71,13 +71,13 @@ public final class SaragramMentionAllHelper {
                     mc.putUsers(res.users, false);
                     applyMentions(fragment, account, res.users, enterView);
                 } else {
-                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("mention_all_no_members")).show();
+                    SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("mention_all_no_members"));
                 }
             }));
             return;
         }
 
-        BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("mention_all_no_members")).show();
+        SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("mention_all_no_members"));
     }
 
     private static void applyMentions(
@@ -87,7 +87,7 @@ public final class SaragramMentionAllHelper {
             ChatActivityEnterView enterView
     ) {
         if (users == null || users.isEmpty()) {
-            BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("mention_all_no_members")).show();
+            SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("mention_all_no_members"));
             return;
         }
         long selfId = UserConfig.getInstance(account).getClientUserId();
@@ -118,7 +118,7 @@ public final class SaragramMentionAllHelper {
         }
 
         if (count == 0) {
-            BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("mention_all_no_members")).show();
+            SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("mention_all_no_members"));
             return;
         }
         sb.append(' ');
@@ -131,7 +131,7 @@ public final class SaragramMentionAllHelper {
         enterView.setFieldText(finalText);
         enterView.getEditField().setSelection(finalText.length());
         String msg = SaragramStrings.format("mention_all_inserted_fmt", count);
-        BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, msg).show();
+        SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, msg);
         SaragramAccessibility.announce(msg);
     }
 }

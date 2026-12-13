@@ -31,6 +31,7 @@ public final class SaragramPhoneChatHelper {
         Context context = fragment.getParentActivity();
         FrameLayout container = new FrameLayout(context);
         EditText input = new EditText(context);
+        SaragramUi.styleEditText(input, null);
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_PHONE);
         input.setHint(SaragramStrings.get("direct_phone_hint"));
@@ -51,7 +52,7 @@ public final class SaragramPhoneChatHelper {
             String raw = input.getText() != null ? input.getText().toString() : "";
             String normalized = normalizePhone(raw);
             if (TextUtils.isEmpty(normalized)) {
-                BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("direct_phone_invalid")).show();
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("direct_phone_invalid"));
                 return;
             }
             resolveAndOpen(fragment, currentAccount, normalized);
@@ -115,7 +116,7 @@ public final class SaragramPhoneChatHelper {
                     return;
                 }
             }
-            BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("direct_phone_not_found")).show();
+            SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("direct_phone_not_found"));
         }));
         progress.setOnCancelListener(d -> ConnectionsManager.getInstance(account).cancelRequest(reqId, true));
         try {

@@ -1591,6 +1591,16 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 return true;
             }
         }
+        if (intent != null && intent.getBooleanExtra("saragram_quick_voice_note", false)) {
+            intent.removeExtra("saragram_quick_voice_note");
+            long selfId = UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId();
+            if (selfId != 0) {
+                Bundle qvArgs = new Bundle();
+                qvArgs.putLong("user_id", selfId);
+                presentFragment(new ChatActivity(qvArgs));
+                return true;
+            }
+        }
         if (intent == null || !Intent.ACTION_MAIN.equals(intent.getAction())) {
             if (PhotoViewer.hasInstance() && PhotoViewer.getInstance().isVisible()) {
                 PhotoViewer.getInstance().closePhoto(false, true);
@@ -6944,6 +6954,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     public void onUserInteraction() {
         super.onUserInteraction();
         voipLaunchedInBackground = false;
+        org.telegram.saragram.SaragramPrivacyProTools.markUserInteraction();
     }
 
     public void applySaragramScreenSecurity() {
@@ -6977,6 +6988,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onPause() {
         org.telegram.saragram.SaragramSecurityExtras.unregisterShakeDetector();
+        org.telegram.saragram.SaragramPrivacyProTools.markUserInteraction();
         super.onPause();
         org.telegram.saragram.SaragramChatLockManager.lockAllSessions();
         isResumed = false;
@@ -7367,6 +7379,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         applySaragramScreenSecurity();
         applySaragramOrientationLock();
         org.telegram.saragram.SaragramSecurityExtras.registerShakeDetector(this);
+        org.telegram.saragram.SaragramPrivacyProTools.checkAutoLockOnResume(this);
+        org.telegram.saragram.SaragramNetworkProTools.checkAutoDayNightAmoledSchedule();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             ApplicationLoader.canDrawOverlays = Settings.canDrawOverlays(this);

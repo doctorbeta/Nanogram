@@ -62,7 +62,7 @@ public final class SaragramSmartStatusAnnouncer {
         if (!TextUtils.isEmpty(summary)) {
             SaragramAccessibility.announce(summary);
             if (showBulletin && fragment != null) {
-                BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.info, summary).show();
+                SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.info, summary);
             }
         }
     }

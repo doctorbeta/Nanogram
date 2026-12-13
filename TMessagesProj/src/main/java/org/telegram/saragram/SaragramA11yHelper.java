@@ -240,7 +240,7 @@ public final class SaragramA11yHelper {
             if (TextUtils.isEmpty(desc)) desc = fa ? "استیکر" : "Sticker";
             SaragramAccessibility.announce(desc);
             if (fragment != null) {
-                BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info, desc).show();
+                SaragramUi.showBulletinSafe(fragment, R.raw.info, desc);
             }
             return;
         }
@@ -249,14 +249,13 @@ public final class SaragramA11yHelper {
             String notReady = fa ? "ابتدا عکس را کامل باز و دانلود کنید تا متن آن خوانده شود." : "Open and download the full photo first.";
             SaragramAccessibility.announce(notReady);
             if (fragment != null) {
-                BulletinFactory.of(fragment).createErrorBulletin(notReady).show();
+                SaragramUi.showErrorBulletinSafe(fragment, notReady);
             }
             return;
         }
 
         if (fragment != null) {
-            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info,
-                    fa ? "در حال خواندن متن و بررسی تصویر..." : "Reading image text...").show();
+            SaragramUi.showBulletinSafe(fragment, R.raw.info, fa ? "در حال خواندن متن و بررسی تصویر..." : "Reading image text...");
         }
         SaragramAccessibility.announce(fa ? "در حال خواندن متن تصویر" : "Reading image text");
 
@@ -647,7 +646,7 @@ public final class SaragramA11yHelper {
         String text = fa ? SaragramStrings.toPersianDigits(sb.toString()) : sb.toString();
         SaragramAccessibility.announce(text);
         if (fragment != null) {
-            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info, text).show();
+            SaragramUi.showBulletinSafe(fragment, R.raw.info, text);
         }
     }
 

@@ -29,7 +29,7 @@ public final class SaragramExifCleaner {
     }
 
     public static void stripIfEnabled(String path) {
-        if (!SaragramConfig.isStripPhotoExif() || TextUtils.isEmpty(path)) {
+        if ((!SaragramConfig.isStripPhotoExif() && !SaragramConfig.isDeepMetadataCleanerEnabled()) || TextUtils.isEmpty(path)) {
             return;
         }
         String lower = path.toLowerCase();

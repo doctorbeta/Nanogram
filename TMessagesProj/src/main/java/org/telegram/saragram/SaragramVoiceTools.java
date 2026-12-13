@@ -103,8 +103,7 @@ public final class SaragramVoiceTools {
                     );
                     SendMessagesHelper.getInstance(account).sendMessage(params);
                     if (fragment != null) {
-                        BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check,
-                                SaragramStrings.isPersian() ? "فایل صوتی به عنوان ویس ارسال شد." : "Audio sent as Voice Note.").show();
+                        SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, SaragramStrings.isPersian() ? "فایل صوتی به عنوان ویس ارسال شد." : "Audio sent as Voice Note.");
                     }
                 });
             } catch (Throwable e) {
@@ -159,7 +158,7 @@ public final class SaragramVoiceTools {
                     String okMsg = fa ? ("استیکر در Downloads/Saragram ذخیره شد.") : ("Saved sticker PNG to Downloads/Saragram.");
                     SaragramAccessibility.announce(okMsg);
                     if (fragment != null) {
-                        BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check, okMsg).show();
+                        SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, okMsg);
                     }
                 });
             } catch (Throwable ignore) {

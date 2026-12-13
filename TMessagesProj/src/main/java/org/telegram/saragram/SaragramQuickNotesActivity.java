@@ -99,9 +99,9 @@ public class SaragramQuickNotesActivity extends UniversalFragment {
             String fileName = SaragramQuickNotesManager.buildExportFileName();
             boolean ok = SaragramMediaSaver.saveTextToDownloads(getParentActivity(), fileName, SaragramQuickNotesManager.exportAllToText());
             if (ok) {
-                BulletinFactory.of(this).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.format("quick_notes_exported_fmt", fileName)).show();
+                SaragramUi.showBulletinSafe(this, org.telegram.messenger.R.raw.contact_check, SaragramStrings.format("quick_notes_exported_fmt", fileName));
             } else {
-                BulletinFactory.of(this).createErrorBulletin(SaragramStrings.get("chat_export_failed")).show();
+                SaragramUi.showErrorBulletinSafe(this, SaragramStrings.get("chat_export_failed"));
             }
             return;
         }
@@ -140,7 +140,7 @@ public class SaragramQuickNotesActivity extends UniversalFragment {
                 if (listView != null && listView.adapter != null) listView.adapter.update(true);
             } else if (which == 1) {
                 AndroidUtilities.addToClipboard(TextUtils.isEmpty(n.body) ? n.title : (n.title + "\n" + n.body));
-                BulletinFactory.of(this).createCopyBulletin(SaragramStrings.get("acc_copied_announcement")).show();
+                SaragramUi.showCopyBulletinSafe(this, SaragramStrings.get("acc_copied_announcement"));
             } else if (which == 2) {
                 SaragramQuickNotesManager.delete(n.id);
                 if (listView != null && listView.adapter != null) listView.adapter.update(true);
@@ -161,6 +161,7 @@ public class SaragramQuickNotesActivity extends UniversalFragment {
         box.setPadding(pad, AndroidUtilities.dp(8), pad, AndroidUtilities.dp(8));
 
         EditText titleIn = new EditText(ctx);
+        SaragramUi.styleEditText(titleIn, null);
         titleIn.setSingleLine(true);
         titleIn.setHint(SaragramStrings.get("quick_notes_hint_title"));
         titleIn.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
@@ -169,6 +170,7 @@ public class SaragramQuickNotesActivity extends UniversalFragment {
         box.addView(titleIn);
 
         EditText bodyIn = new EditText(ctx);
+        SaragramUi.styleEditText(bodyIn, null);
         bodyIn.setMinLines(3);
         bodyIn.setHint(SaragramStrings.get("quick_notes_hint_body"));
         bodyIn.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));

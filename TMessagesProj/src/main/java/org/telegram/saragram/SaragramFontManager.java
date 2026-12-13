@@ -307,6 +307,22 @@ public final class SaragramFontManager {
                 return bold ? "fonts/saragram_estedad_bold.ttf" : "fonts/saragram_estedad_regular.ttf";
             case SaragramConfig.FONT_SHABNAM:
                 return bold ? "fonts/saragram_shabnam_bold.ttf" : "fonts/saragram_shabnam_regular.ttf";
+            case SaragramConfig.FONT_NASTALIQ:
+                return "fonts/saragram_nastaliq_regular.ttf";
+            case SaragramConfig.FONT_GULZAR:
+                return "fonts/saragram_gulzar_regular.ttf";
+            case SaragramConfig.FONT_LALEZAR:
+                return "fonts/saragram_lalezar_regular.ttf";
+            case SaragramConfig.FONT_MARHEY:
+                return "fonts/saragram_marhey_regular.ttf";
+            case SaragramConfig.FONT_AMIRI:
+                return bold ? "fonts/saragram_amiri_bold.ttf" : "fonts/saragram_amiri_regular.ttf";
+            case SaragramConfig.FONT_POPPINS:
+                return bold ? "fonts/saragram_poppins_bold.ttf" : "fonts/saragram_poppins_regular.ttf";
+            case SaragramConfig.FONT_PLAYFAIR:
+                return "fonts/saragram_playfair_regular.ttf";
+            case SaragramConfig.FONT_DANCING:
+                return "fonts/saragram_dancing_regular.ttf";
             default:
                 return null;
         }
@@ -406,8 +422,9 @@ public final class SaragramFontManager {
         return TextUtils.isEmpty(last) ? "" : last;
     }
 
-    public static String getCurrentFontLabel() {
-        switch (SaragramConfig.getFontMode()) {
+    public static String getFontLabelForMode(int mode) {
+        boolean fa = SaragramStrings.isPersian();
+        switch (mode) {
             case SaragramConfig.FONT_SYSTEM:
                 return SaragramStrings.get("font_system");
             case SaragramConfig.FONT_VAZIRMATN:
@@ -418,11 +435,47 @@ public final class SaragramFontManager {
                 return SaragramStrings.get("font_estedad");
             case SaragramConfig.FONT_SHABNAM:
                 return SaragramStrings.get("font_shabnam");
+            case SaragramConfig.FONT_NASTALIQ:
+                return fa ? "نستعلیق شکسته (خوشنویسی)" : "Noto Nastaliq (Calligraphic)";
+            case SaragramConfig.FONT_GULZAR:
+                return fa ? "گلزار (نستعلیق خوانا)" : "Gulzar (Nastaliq)";
+            case SaragramConfig.FONT_LALEZAR:
+                return fa ? "لاله‌زار (خطی و پوستری)" : "Lalezar (Display)";
+            case SaragramConfig.FONT_MARHEY:
+                return fa ? "مَرهی (دست‌نویس فانتزی)" : "Marhey (Handwritten)";
+            case SaragramConfig.FONT_AMIRI:
+                return fa ? "امیری (نسخ کلاسیک)" : "Amiri (Classic Naskh)";
+            case SaragramConfig.FONT_POPPINS:
+                return fa ? "پاپینز (انگلیسی مدرن — Poppins)" : "Poppins (Modern English)";
+            case SaragramConfig.FONT_PLAYFAIR:
+                return fa ? "پلی‌فر (انگلیسی مجله‌ای — Playfair)" : "Playfair Display (Editorial)";
+            case SaragramConfig.FONT_DANCING:
+                return fa ? "دنسینگ اسکریپت (دست‌نویس انگلیسی)" : "Dancing Script (English Cursive)";
             case SaragramConfig.FONT_CUSTOM:
                 String name = SaragramConfig.getCustomFontName();
                 return TextUtils.isEmpty(name) ? SaragramStrings.get("font_custom") : name;
             default:
                 return SaragramStrings.get("font_default");
         }
+    }
+
+    public static Typeface loadPreviewTypeface(Context context, int mode) {
+        if (context == null || mode == SaragramConfig.FONT_DEFAULT || mode == SaragramConfig.FONT_SYSTEM) {
+            return Typeface.DEFAULT;
+        }
+        try {
+            if (mode == SaragramConfig.FONT_CUSTOM) {
+                File f = getCustomFontFile(context);
+                return f.exists() ? Typeface.createFromFile(f) : Typeface.DEFAULT;
+            }
+            String asset = getBundledAsset(mode, false);
+            return asset != null ? Typeface.createFromAsset(context.getAssets(), asset) : Typeface.DEFAULT;
+        } catch (Throwable ignore) {
+            return Typeface.DEFAULT;
+        }
+    }
+
+    public static String getCurrentFontLabel() {
+        return getFontLabelForMode(SaragramConfig.getFontMode());
     }
 }

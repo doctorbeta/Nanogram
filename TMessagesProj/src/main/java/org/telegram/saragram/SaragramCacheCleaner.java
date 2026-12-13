@@ -80,7 +80,7 @@ public final class SaragramCacheCleaner {
                         ? SaragramStrings.format("cache_clean_done_fmt", AndroidUtilities.formatFileSize(freed))
                         : SaragramStrings.get("cache_already_clean");
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, msg).show();
+                    SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, msg);
                 }
                 SaragramAccessibility.announce(msg);
                 if (onFinished != null) {

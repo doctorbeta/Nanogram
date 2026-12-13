@@ -24,6 +24,14 @@ public final class SaragramConfig {
     public static final int FONT_ESTEDAD = 4;
     public static final int FONT_SHABNAM = 5;
     public static final int FONT_CUSTOM = 6;
+    public static final int FONT_NASTALIQ = 7;
+    public static final int FONT_GULZAR = 8;
+    public static final int FONT_LALEZAR = 9;
+    public static final int FONT_MARHEY = 10;
+    public static final int FONT_AMIRI = 11;
+    public static final int FONT_POPPINS = 12;
+    public static final int FONT_PLAYFAIR = 13;
+    public static final int FONT_DANCING = 14;
 
     public static final int DOUBLE_TAP_REACTION = 0;
     public static final int DOUBLE_TAP_REPLY = 1;
@@ -2799,4 +2807,174 @@ public final class SaragramConfig {
     // Last-seen display format: 0 = default, 1 = relative ("5 min ago"), 2 = both
     public static int getLastSeenFormatMode() { return getInt("v2_last_seen_mode", 0); }
     public static void setLastSeenFormatMode(int v) { setInt("v2_last_seen_mode", Math.max(0, Math.min(2, v))); }
+
+    // --- Saragram 2.1.0 Safe Member Transfer & 50 Opt-In Pro Features (ALL STRICTLY DEFAULT OFF) ---
+
+    public static boolean isSafeMemberTransferEnabled() { return getBool("v21_safe_member_transfer", false); }
+    public static void setSafeMemberTransferEnabled(boolean v) { setBool("v21_safe_member_transfer", v); }
+
+    // Category 1: Chat & Messaging (#1-#10)
+    public static boolean isRecurringScheduledEnabled() { return getBool("v21_recurring_sched", false); }
+    public static void setRecurringScheduledEnabled(boolean v) { setBool("v21_recurring_sched", v); }
+
+    public static boolean isCombinedChatFilterEnabled() { return getBool("v21_combined_filter", false); }
+    public static void setCombinedChatFilterEnabled(boolean v) { setBool("v21_combined_filter", v); }
+
+    public static boolean isSmartSnippetVarsEnabled() { return getBool("v21_snippet_vars", false); }
+    public static void setSmartSnippetVarsEnabled(boolean v) { setBool("v21_snippet_vars", v); }
+
+    public static boolean isUndoSendEnabled() { return getBool("v21_undo_send", false); }
+    public static void setUndoSendEnabled(boolean v) { setBool("v21_undo_send", v); }
+    public static int getUndoSendDelaySeconds() { return getInt("v21_undo_send_sec", 5); }
+    public static void setUndoSendDelaySeconds(int v) { setInt("v21_undo_send_sec", Math.max(3, Math.min(10, v))); }
+
+    public static boolean isSmartTokenCopyEnabled() { return getBool("v21_smart_token_copy", false); }
+    public static void setSmartTokenCopyEnabled(boolean v) { setBool("v21_smart_token_copy", v); }
+
+    public static boolean isMergeMessagesEnabled() { return getBool("v21_merge_messages", false); }
+    public static void setMergeMessagesEnabled(boolean v) { setBool("v21_merge_messages", v); }
+
+    public static boolean isLocalAutoPruneEnabled() { return getBool("v21_local_auto_prune", false); }
+    public static void setLocalAutoPruneEnabled(boolean v) { setBool("v21_local_auto_prune", v); }
+
+    public static boolean isBookmarkColorTagsEnabled() { return getBool("v21_bookmark_color_tags", false); }
+    public static void setBookmarkColorTagsEnabled(boolean v) { setBool("v21_bookmark_color_tags", v); }
+
+    public static boolean isEditDiffViewEnabled() { return getBool("v21_edit_diff_view", false); }
+    public static void setEditDiffViewEnabled(boolean v) { setBool("v21_edit_diff_view", v); }
+
+    public static boolean isScrollablePeekEnabled() { return getBool("v21_scrollable_peek", false); }
+    public static void setScrollablePeekEnabled(boolean v) { setBool("v21_scrollable_peek", v); }
+
+    // Category 2: Audio, Media & Smart Tools (#11-#20)
+    public static boolean isSkipSilenceEnabled() { return getBool("v21_skip_silence", false); }
+    public static void setSkipSilenceEnabled(boolean v) { setBool("v21_skip_silence", v); }
+
+    public static boolean isAudioTimestampsEnabled() { return getBool("v21_audio_timestamps", false); }
+    public static void setAudioTimestampsEnabled(boolean v) { setBool("v21_audio_timestamps", v); }
+
+    public static boolean isVideoToAudioEnabled() { return getBool("v21_video_to_audio", false); }
+    public static void setVideoToAudioEnabled(boolean v) { setBool("v21_video_to_audio", v); }
+
+    public static boolean isQuickGifStickerMakerEnabled() { return getBool("v21_quick_gif_sticker", false); }
+    public static void setQuickGifStickerMakerEnabled(boolean v) { setBool("v21_quick_gif_sticker", v); }
+
+    public static boolean isReverseImageSearchEnabled() { return getBool("v21_reverse_img_search", false); }
+    public static void setReverseImageSearchEnabled(boolean v) { setBool("v21_reverse_img_search", v); }
+
+    public static boolean isManualMediaCompressorEnabled() { return getBool("v21_manual_compressor", false); }
+    public static void setManualMediaCompressorEnabled(boolean v) { setBool("v21_manual_compressor", v); }
+
+    public static boolean isEnhancedMiniAudioBarEnabled() { return getBool("v21_enhanced_mini_bar", false); }
+    public static void setEnhancedMiniAudioBarEnabled(boolean v) { setBool("v21_enhanced_mini_bar", v); }
+
+    public static boolean isPersianFinancialHelperEnabled() { return getBool("v21_persian_financial", false); }
+    public static void setPersianFinancialHelperEnabled(boolean v) { setBool("v21_persian_financial", v); }
+
+    public static boolean isChannelMusicPlaylistEnabled() { return getBool("v21_channel_music_playlist", false); }
+    public static void setChannelMusicPlaylistEnabled(boolean v) { setBool("v21_channel_music_playlist", v); }
+
+    public static boolean isQuickVoiceTileEnabled() { return getBool("v21_quick_voice_tile", false); }
+    public static void setQuickVoiceTileEnabled(boolean v) { setBool("v21_quick_voice_tile", v); }
+
+    // Category 3: TalkBack & Blind Accessibility (#21-#30)
+    public static boolean isCleanMicRecordingGuard() { return getBool("v21_clean_mic_guard", false); }
+    public static void setCleanMicRecordingGuard(boolean v) { setBool("v21_clean_mic_guard", v); }
+
+    public static boolean isUnreadAudioCatchUpEnabled() { return getBool("v21_unread_catchup", false); }
+    public static void setUnreadAudioCatchUpEnabled(boolean v) { setBool("v21_unread_catchup", v); }
+
+    public static boolean isConciseMediaMetaEnabled() { return getBool("v21_concise_media_meta", false); }
+    public static void setConciseMediaMetaEnabled(boolean v) { setBool("v21_concise_media_meta", v); }
+
+    public static boolean isQuickElementJumpEnabled() { return getBool("v21_quick_element_jump", false); }
+    public static void setQuickElementJumpEnabled(boolean v) { setBool("v21_quick_element_jump", v); }
+
+    public static boolean isPersianDictationCommandsEnabled() { return getBool("v21_persian_dictation_cmds", false); }
+    public static void setPersianDictationCommandsEnabled(boolean v) { setBool("v21_persian_dictation_cmds", v); }
+
+    public static boolean isBotKeyboardA11yEnabled() { return getBool("v21_bot_kbd_a11y", false); }
+    public static void setBotKeyboardA11yEnabled(boolean v) { setBool("v21_bot_kbd_a11y", v); }
+
+    public static boolean isPerChatTtsProfileEnabled() { return getBool("v21_per_chat_tts", false); }
+    public static void setPerChatTtsProfileEnabled(boolean v) { setBool("v21_per_chat_tts", v); }
+
+    public static boolean isAccessibleTransferAnnouncerEnabled() { return getBool("v21_transfer_announcer", false); }
+    public static void setAccessibleTransferAnnouncerEnabled(boolean v) { setBool("v21_transfer_announcer", v); }
+
+    public static boolean isSmartHapticPatternsEnabled() { return getBool("v21_smart_haptics", false); }
+    public static void setSmartHapticPatternsEnabled(boolean v) { setBool("v21_smart_haptics", v); }
+
+    public static boolean isCleanScreenReaderChatEnabled() { return getBool("v21_clean_sr_chat", false); }
+    public static void setCleanScreenReaderChatEnabled(boolean v) { setBool("v21_clean_sr_chat", v); }
+
+    // Category 4: Privacy, Security & Anti-Spam (#31-#40)
+    public static int getAppDisguiseMode() { return getInt("v21_app_disguise_mode", 0); }
+    public static void setAppDisguiseMode(int v) { setInt("v21_app_disguise_mode", Math.max(0, Math.min(2, v))); }
+
+    public static boolean isIntruderLogEnabled() { return getBool("v21_intruder_log", false); }
+    public static void setIntruderLogEnabled(boolean v) { setBool("v21_intruder_log", v); }
+
+    public static boolean isPerChatGhostEnabled() { return getBool("v21_per_chat_ghost", false); }
+    public static void setPerChatGhostEnabled(boolean v) { setBool("v21_per_chat_ghost", v); }
+
+    public static boolean isPhishingShieldEnabled() { return getBool("v21_phishing_shield", false); }
+    public static void setPhishingShieldEnabled(boolean v) { setBool("v21_phishing_shield", v); }
+
+    public static boolean isDeepMetadataCleanerEnabled() { return getBool("v21_deep_meta_clean", false); }
+    public static void setDeepMetadataCleanerEnabled(boolean v) { setBool("v21_deep_meta_clean", v); }
+
+    public static int getAutoLockTimeoutMinutes() { return getInt("v21_auto_lock_mins", 0); }
+    public static void setAutoLockTimeoutMinutes(int v) { setInt("v21_auto_lock_mins", Math.max(0, Math.min(15, v))); }
+
+    public static boolean isDestructiveActionGuardEnabled() { return getBool("v21_destructive_guard", false); }
+    public static void setDestructiveActionGuardEnabled(boolean v) { setBool("v21_destructive_guard", v); }
+
+    public static boolean isAntiSpamFilterEnabled() { return getBool("v21_antispam_filter", false); }
+    public static void setAntiSpamFilterEnabled(boolean v) { setBool("v21_antispam_filter", v); }
+    public static String getAntiSpamKeywords() { return getStr("v21_antispam_kw", ""); }
+    public static void setAntiSpamKeywords(String v) { setStr("v21_antispam_kw", v); }
+
+    public static boolean isSessionWatchdogEnabled() { return getBool("v21_session_watchdog", false); }
+    public static void setSessionWatchdogEnabled(boolean v) { setBool("v21_session_watchdog", v); }
+
+    public static boolean isEncryptedBackupEnabled() { return getBool("v21_encrypted_backup", false); }
+    public static void setEncryptedBackupEnabled(boolean v) { setBool("v21_encrypted_backup", v); }
+
+    // Category 5: Network, Channel, UI & Panel (#41-#50)
+    public static boolean isProxyAutoFailoverEnabled() { return getBool("v21_proxy_failover", false); }
+    public static void setProxyAutoFailoverEnabled(boolean v) { setBool("v21_proxy_failover", v); }
+
+    public static boolean isStorageAnalyzerEnabled() { return getBool("v21_storage_analyzer", false); }
+    public static void setStorageAnalyzerEnabled(boolean v) { setBool("v21_storage_analyzer", v); }
+
+    public static boolean isChannelPostClonerEnabled() { return getBool("v21_post_cloner", false); }
+    public static void setChannelPostClonerEnabled(boolean v) { setBool("v21_post_cloner", v); }
+    public static String getChannelClonerSignature() { return getStr("v21_cloner_sig", ""); }
+    public static void setChannelClonerSignature(String v) { setStr("v21_cloner_sig", v); }
+
+    public static boolean isCrossAccountForwardEnabled() { return getBool("v21_cross_acc_fwd", false); }
+    public static void setCrossAccountForwardEnabled(boolean v) { setBool("v21_cross_acc_fwd", v); }
+
+    public static boolean isLiveFontPreviewEnabled() { return getBool("v21_live_font_preview", false); }
+    public static void setLiveFontPreviewEnabled(boolean v) { setBool("v21_live_font_preview", v); }
+
+    public static boolean isChannelSubfolderSaveEnabled() { return getBool("v21_channel_subfolder", false); }
+    public static void setChannelSubfolderSaveEnabled(boolean v) { setBool("v21_channel_subfolder", v); }
+
+    public static boolean isChannelHashtagIndexEnabled() { return getBool("v21_hashtag_index", false); }
+    public static void setChannelHashtagIndexEnabled(boolean v) { setBool("v21_hashtag_index", v); }
+
+    public static boolean isAutoDayNightAmoledEnabled() { return getBool("v21_auto_day_night", false); }
+    public static void setAutoDayNightAmoledEnabled(boolean v) { setBool("v21_auto_day_night", v); }
+    public static int getAutoNightStartHour() { return getInt("v21_night_start_h", 20); }
+    public static void setAutoNightStartHour(int v) { setInt("v21_night_start_h", Math.max(0, Math.min(23, v))); }
+    public static int getAutoNightEndHour() { return getInt("v21_night_end_h", 6); }
+    public static void setAutoNightEndHour(int v) { setInt("v21_night_end_h", Math.max(0, Math.min(23, v))); }
+
+    public static boolean isDcLatencyMonitorEnabled() { return getBool("v21_dc_monitor", false); }
+    public static void setDcLatencyMonitorEnabled(boolean v) { setBool("v21_dc_monitor", v); }
+
+    public static boolean isMyBugReportsTrackerEnabled() { return getBool("v21_my_bug_reports", false); }
+    public static void setMyBugReportsTrackerEnabled(boolean v) { setBool("v21_my_bug_reports", v); }
 }

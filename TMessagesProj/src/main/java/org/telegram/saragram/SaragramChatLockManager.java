@@ -184,7 +184,7 @@ public final class SaragramChatLockManager {
             promptUnlock(context, fragment, dialogId, () -> {
                 setDialogLocked(dialogId, false);
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_unlocked_done")).show();
+                    SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_unlocked_done"));
                 }
             }, null);
             return;
@@ -194,14 +194,14 @@ public final class SaragramChatLockManager {
                 setDialogLocked(dialogId, true);
                 unlockedSessionDialogs.add(dialogId);
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_locked_done")).show();
+                    SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_locked_done"));
                 }
             });
         } else {
             setDialogLocked(dialogId, true);
             unlockedSessionDialogs.add(dialogId);
             if (fragment != null) {
-                BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_locked_done")).show();
+                SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_locked_done"));
             }
         }
     }
@@ -212,6 +212,7 @@ public final class SaragramChatLockManager {
         }
         FrameLayout container = new FrameLayout(context);
         EditText input = new EditText(context);
+        SaragramUi.styleEditText(input, null);
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         input.setHint(SaragramStrings.get("chat_lock_set_pin_hint"));
@@ -226,7 +227,7 @@ public final class SaragramChatLockManager {
             String pin = input.getText() != null ? input.getText().toString().trim() : "";
             if (pin.length() < 4) {
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("chat_lock_pin_short")).show();
+                    SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("chat_lock_pin_short"));
                 }
                 return;
             }
@@ -253,6 +254,7 @@ public final class SaragramChatLockManager {
         }
         FrameLayout container = new FrameLayout(context);
         EditText input = new EditText(context);
+        SaragramUi.styleEditText(input, null);
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         input.setHint(SaragramStrings.get("chat_lock_decoy_hint"));
@@ -267,26 +269,26 @@ public final class SaragramChatLockManager {
             String pin = input.getText() != null ? input.getText().toString().trim() : "";
             if (pin.length() < 4) {
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("chat_lock_pin_short")).show();
+                    SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("chat_lock_pin_short"));
                 }
                 return;
             }
             if (verifyPin(pin)) {
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("chat_lock_decoy_same_err")).show();
+                    SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("chat_lock_decoy_same_err"));
                 }
                 return;
             }
             setDecoyPin(pin);
             if (fragment != null) {
-                BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_decoy_saved")).show();
+                SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_decoy_saved"));
             }
         });
         if (hasDecoyPin()) {
             builder.setNeutralButton(SaragramStrings.get("clear"), (d, w) -> {
                 setDecoyPin("");
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_decoy_cleared")).show();
+                    SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_decoy_cleared"));
                 }
             });
         }
@@ -388,6 +390,7 @@ public final class SaragramChatLockManager {
     private static void promptPinDialog(Context context, BaseFragment fragment, long dialogId, Runnable onSuccess, Runnable onDecoy, Runnable onCancel) {
         FrameLayout container = new FrameLayout(context);
         EditText input = new EditText(context);
+        SaragramUi.styleEditText(input, null);
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         input.setHint(SaragramStrings.get("chat_lock_enter_pin_hint"));
@@ -403,6 +406,7 @@ public final class SaragramChatLockManager {
             String pin = input.getText() != null ? input.getText().toString().trim() : "";
             if (verifyPin(pin)) {
                 handled[0] = true;
+                SaragramPrivacyProTools.resetFailedPinCounter();
                 if (dialogId != 0) {
                     unlockedSessionDialogs.add(dialogId);
                 }
@@ -411,10 +415,12 @@ public final class SaragramChatLockManager {
                 }
             } else if (onDecoy != null && verifyDecoyPin(pin)) {
                 handled[0] = true;
+                SaragramPrivacyProTools.resetFailedPinCounter();
                 onDecoy.run();
             } else {
+                SaragramPrivacyProTools.recordFailedPinAttempt(dialogId != 0 ? ("chat_" + dialogId) : "vault");
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("chat_lock_wrong_pin")).show();
+                    SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("chat_lock_wrong_pin"));
                 }
                 if (onCancel != null) {
                     onCancel.run();

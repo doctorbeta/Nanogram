@@ -3233,11 +3233,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             saragramQuickStatusItem.setOnClickListener(v -> org.telegram.saragram.SaragramA11yHelper.announceGlobalStatus(DialogsActivity.this, currentAccount));
             saragramQuickStatusItem.setVisibility(org.telegram.saragram.SaragramConfig.isA11yQuickStatusButton() ? View.VISIBLE : View.GONE);
 
-            saragramVoiceSearchItem = menu.addItem(-52, R.drawable.input_mic);
-            saragramVoiceSearchItem.setContentDescription(org.telegram.saragram.SaragramStrings.get("a11y_voice_search"));
-            saragramVoiceSearchItem.setOnClickListener(v -> org.telegram.saragram.SaragramA11yHelper.launchVoiceSearch(DialogsActivity.this));
-            saragramVoiceSearchItem.setVisibility(org.telegram.saragram.SaragramConfig.isA11yVoiceSearchShortcut() ? View.VISIBLE : View.GONE);
-
             View.OnLongClickListener saragramVaultLongClick = v -> {
                 if (org.telegram.saragram.SaragramConfig.isHiddenChatsEnabled()) {
                     org.telegram.saragram.SaragramHiddenChatsManager.openVaultFromHost(DialogsActivity.this);
@@ -3276,6 +3271,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             speedItem.setOnClickListener(v -> showDialog(new PremiumFeatureBottomSheet(DialogsActivity.this, PremiumPreviewFragment.PREMIUM_FEATURE_DOWNLOAD_SPEED, true)));
 
             fragmentSearchField.addAdditionalIcon(speedItem);
+
+            saragramVoiceSearchItem = menu.addItem(-52, R.drawable.input_mic);
+            AndroidUtilities.removeFromParent(saragramVoiceSearchItem);
+            saragramVoiceSearchItem.setContentDescription(org.telegram.saragram.SaragramStrings.get("a11y_voice_search"));
+            saragramVoiceSearchItem.setOnClickListener(v -> org.telegram.saragram.SaragramA11yHelper.launchVoiceSearch(DialogsActivity.this));
+            saragramVoiceSearchItem.setVisibility(org.telegram.saragram.SaragramConfig.isA11yVoiceSearchShortcut() ? View.VISIBLE : View.GONE);
+            fragmentSearchField.addAdditionalIcon(saragramVoiceSearchItem);
+
             fragmentSearchField.updateColors();
         }
 
@@ -7075,17 +7078,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     public String getSaragramHeaderTitle() {
-        String customTitle = org.telegram.saragram.SaragramConfig.getCustomHeaderTitle();
-        String base = !TextUtils.isEmpty(customTitle) ? customTitle : org.telegram.saragram.SaragramStrings.get("app_name");
-        if (TextUtils.isEmpty(customTitle) && org.telegram.saragram.SaragramConfig.isShowNameInHeader()) {
-            TLRPC.User u = UserConfig.getInstance(currentAccount).getCurrentUser();
-            if (u != null) {
-                String name = UserObject.getUserName(u);
-                if (!TextUtils.isEmpty(name)) {
-                    base = name;
-                }
-            }
-        }
+        String base = org.telegram.saragram.SaragramStrings.get("app_name");
         StringBuilder sb = new StringBuilder(base);
         if (org.telegram.saragram.SaragramConfig.isSmartQuickTabsEnabled() && saragramSmartTabMode > 0) {
             sb.append(" · ").append(getSaragramSmartTabLabel(saragramSmartTabMode));

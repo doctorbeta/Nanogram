@@ -238,6 +238,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
 
     private final static int search_button = 0;
     private final static int done_button = 1;
+    private final static int saragram_transfer_button = 94;
 
     public final static int TYPE_BANNED = 0;
     public final static int TYPE_ADMIN = 1;
@@ -678,12 +679,21 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                     }
                 } else if (id == done_button) {
                     processDone();
+                } else if (id == saragram_transfer_button) {
+                    org.telegram.saragram.SaragramMemberTransferHelper.startTransferFlow(
+                            getParentActivity(), ChatUsersActivity.this, currentAccount, chatId, participants
+                    );
                 }
             }
         });
         if (selectType != SELECT_TYPE_MEMBERS || type == TYPE_USERS || type == TYPE_BANNED || type == TYPE_KICKED) {
             searchListViewAdapter = new SearchAdapter(context);
             SimpleActionBarMenu menu = simpleActionBar.createMenu();
+            if (type == TYPE_USERS && org.telegram.saragram.SaragramConfig.isSafeMemberTransferEnabled()) {
+                ActionBarMenuItem transferBtn = menu.addItem(saragram_transfer_button, R.drawable.msg_addcontact);
+                transferBtn.setContentDescription(org.telegram.saragram.SaragramStrings.isPersian()
+                        ? "انتقال امن اعضای گروه" : "Safe Member Transfer");
+            }
             searchItem = menu.addItem(search_button, R.drawable.outline_header_search).setIsSearchField(true).setActionBarMenuItemSearchListener(new ActionBarMenuItem.ActionBarMenuItemSearchListener() {
                 @Override
                 public void onSearchExpand() {

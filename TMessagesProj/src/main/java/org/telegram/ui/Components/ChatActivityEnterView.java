@@ -3090,8 +3090,10 @@ public class ChatActivityEnterView extends FrameLayout implements
 
         public void setSendButtonInvisible() {
             sendButtonVisible = false;
+            setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             invalidate();
             if (controlsView != null) {
+                controlsView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 controlsView.invalidate();
             }
         }
@@ -3100,6 +3102,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             vtDustMode = false; // [VOICE-TRASH]
             if (!toLock) {
                 sendButtonVisible = false;
+                setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 lockAnimatedTranslation = -1;
                 startTranslation = -1;
                 slideToCancelProgress = 1f;
@@ -3118,6 +3121,9 @@ public class ChatActivityEnterView extends FrameLayout implements
             progressToSendButton = 0f;
             canceledByGesture = false;
             if (controlsView != null) {
+                if (!toLock) {
+                    controlsView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                }
                 controlsView.invalidate();
             }
         }
@@ -3136,7 +3142,9 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
             if (startTranslation - lockAnimatedTranslation >= dp(57)) {
                 sendButtonVisible = true;
+                setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
                 if (controlsView != null) {
+                    controlsView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
                     controlsView.showPauseHint();
                 }
                 return 2;
@@ -7189,6 +7197,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
         recordCircle = new RecordCircle(getContext());
         recordCircle.setVisibility(GONE);
+        recordCircle.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         sizeNotifierLayout.addView(recordCircle, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
     }
 
@@ -7198,6 +7207,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
         controlsView = new ControlsView(getContext());
         controlsView.setVisibility(GONE);
+        controlsView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         sizeNotifierLayout.addView(controlsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
     }
 
@@ -9104,6 +9114,8 @@ public class ChatActivityEnterView extends FrameLayout implements
             recordTimerView.start(millisecondsRecorded);
         }
         sendButtonVisible = true;
+        if (recordCircle != null) recordCircle.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        if (controlsView != null) controlsView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         startLockTransition();
     }
 
@@ -13527,6 +13539,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             AndroidUtilities.lockOrientation(parentActivity);
 
             if (delegate != null) {
+                org.telegram.saragram.SaragramA11yProTools.onBeforeVoiceRecordingStart();
                 delegate.needStartRecordAudio(0);
             }
 
@@ -13540,15 +13553,18 @@ public class ChatActivityEnterView extends FrameLayout implements
 
             createRecordPanel();
             if (recordPanel != null) {
+                recordPanel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 recordPanel.setVisibility(VISIBLE);
             }
             createRecordCircle();
             if (recordCircle != null) {
                 recordCircle.voiceEnterTransitionInProgress = false;
+                recordCircle.setImportantForAccessibility(recordCircle.isSendButtonVisible() ? View.IMPORTANT_FOR_ACCESSIBILITY_YES : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 recordCircle.setVisibility(VISIBLE);
                 recordCircle.setAmplitude(0);
             }
             if (controlsView != null) {
+                controlsView.setImportantForAccessibility(recordCircle != null && recordCircle.isSendButtonVisible() ? View.IMPORTANT_FOR_ACCESSIBILITY_YES : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 controlsView.setVisibility(VISIBLE);
             }
             if (recordDot != null) {
@@ -13565,7 +13581,14 @@ public class ChatActivityEnterView extends FrameLayout implements
             // [DICT-VOICE] the live text takes the timer's and "slide to cancel"'s place (the gesture itself stays)
             recordTimerView.setVisibility(dictHold() ? INVISIBLE : VISIBLE);
             if (slideText != null) slideText.setVisibility(dictHold() ? INVISIBLE : VISIBLE);
-            if (recordDot != null) recordDot.setDictBin(dictHold());
+            if (recordDot != null) {
+                boolean isBin = dictHold();
+                recordDot.setDictBin(isBin);
+                recordDot.setClickable(isBin);
+                recordDot.setFocusable(isBin);
+                recordDot.setImportantForAccessibility(isBin ? View.IMPORTANT_FOR_ACCESSIBILITY_YES : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                recordDot.setContentDescription(isBin ? getString(R.string.Delete) : null);
+            }
             recordTimerView.setTranslationX(dp(20));
             recordTimerView.setAlpha(0);
             if (lastRecordState != RECORD_STATE_PREPARING) {
@@ -13875,6 +13898,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
 
                 sendButtonVisible = true;
+                if (recordCircle != null) recordCircle.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+                if (controlsView != null) controlsView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
                 snapAnimationProgress = 1f;
                 lockAnimatedTranslation = startTranslation;
                 slideToCancelProgress = 1f;
@@ -14487,21 +14512,34 @@ public class ChatActivityEnterView extends FrameLayout implements
         };
         recordPanel.setClipChildren(false);
         recordPanel.setVisibility(GONE);
+        recordPanel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         messageEditTextContainer.addView(recordPanel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DEFAULT_HEIGHT));
         recordPanel.setOnTouchListener((v, event) -> true);
-        recordPanel.addView(slideText = new SlideTextView(getContext()), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.NO_GRAVITY, 45, 0, 0, 0));
+        slideText = new SlideTextView(getContext());
+        slideText.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        recordPanel.addView(slideText, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.NO_GRAVITY, 45, 0, 0, 0));
 
         recordTimeContainer = new LinearLayout(getContext());
         recordTimeContainer.setOrientation(LinearLayout.HORIZONTAL);
         recordTimeContainer.setPadding(dp(13), 0, 0, 0);
         recordTimeContainer.setFocusable(false);
+        recordTimeContainer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
-        recordTimeContainer.addView(recordDot = new RecordDot(getContext()), LayoutHelper.createLinear(28, 28, Gravity.CENTER_VERTICAL, 0, 0, 0, 0));
-        recordDot.setDictBin(dictHold());
+        recordDot = new RecordDot(getContext());
+        recordTimeContainer.addView(recordDot, LayoutHelper.createLinear(28, 28, Gravity.CENTER_VERTICAL, 0, 0, 0, 0));
+        boolean isBinInit = dictHold();
+        recordDot.setDictBin(isBinInit);
         recordDot.setOnClickListener(v -> { // [DICT-VOICE] the bin: discards the locked dictation (held, the finger is busy)
             if (dictHold() && recordingAudioVideo && recordCircle != null && recordCircle.isSendButtonVisible()) dictVoiceDiscard();
         });
-        recordTimeContainer.addView(recordTimerView = new TimerView(getContext()), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER_VERTICAL, 6, 0, 0, 0));
+        recordDot.setClickable(isBinInit);
+        recordDot.setFocusable(isBinInit);
+        recordDot.setImportantForAccessibility(isBinInit ? View.IMPORTANT_FOR_ACCESSIBILITY_YES : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        recordDot.setContentDescription(isBinInit ? getString(R.string.Delete) : null);
+
+        recordTimerView = new TimerView(getContext());
+        recordTimerView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        recordTimeContainer.addView(recordTimerView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER_VERTICAL, 6, 0, 0, 0));
 
         recordPanel.addView(recordTimeContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER_VERTICAL));
     }

@@ -30,6 +30,10 @@ public class SaragramProxySettingsActivity extends UniversalFragment implements 
     private static final int ID_TG_CHANNELS_LIST = 9;
     private static final int ID_CUSTOM_SOURCE = 5;
     private static final int ID_OPEN_LIST = 6;
+    private static final int ID_V21_PROXY_FAILOVER = 641;
+    private static final int ID_V21_PROXY_BENCHMARK = 6411;
+    private static final int ID_V21_DC_MONITOR = 649;
+    private static final int ID_V21_DC_MONITOR_NOW = 6491;
 
     private String liveStatusOverride;
     private boolean destroyed;
@@ -110,6 +114,14 @@ public class SaragramProxySettingsActivity extends UniversalFragment implements 
                 : (customUrl.length() > 28 ? customUrl.substring(0, 25) + "..." : customUrl);
         items.add(UItem.asButton(ID_CUSTOM_SOURCE, SaragramStrings.get("proxy_custom_source"), customLabel));
         items.add(UItem.asButton(ID_OPEN_LIST, SaragramStrings.get("proxy_open_list")));
+
+        items.add(UItem.asHeader(SaragramStrings.get("sec_v21_pro")));
+        items.add(UItem.asCheck(ID_V21_PROXY_FAILOVER, SaragramStrings.get("v21_proxy_auto_failover"))
+                .setChecked(SaragramConfig.isProxyAutoFailoverEnabled()));
+        items.add(UItem.asButton(ID_V21_PROXY_BENCHMARK, SaragramStrings.get("v21_proxy_benchmark_now")));
+        items.add(UItem.asCheck(ID_V21_DC_MONITOR, SaragramStrings.get("v21_dc_latency_monitor"))
+                .setChecked(SaragramConfig.isDcLatencyMonitorEnabled()));
+        items.add(UItem.asButton(ID_V21_DC_MONITOR_NOW, SaragramStrings.get("v21_dc_monitor_now")));
         items.add(UItem.asShadow(SaragramStrings.get("proxy_sources_info")));
     }
 
@@ -143,6 +155,20 @@ public class SaragramProxySettingsActivity extends UniversalFragment implements 
                 return;
             case ID_OPEN_LIST:
                 presentFragment(new ProxyListActivity());
+                return;
+            case ID_V21_PROXY_FAILOVER:
+                SaragramConfig.setProxyAutoFailoverEnabled(!SaragramConfig.isProxyAutoFailoverEnabled());
+                listView.adapter.update(true);
+                return;
+            case ID_V21_PROXY_BENCHMARK:
+                SaragramNetworkProTools.runLiveProxyBenchmark(getParentActivity(), this);
+                return;
+            case ID_V21_DC_MONITOR:
+                SaragramConfig.setDcLatencyMonitorEnabled(!SaragramConfig.isDcLatencyMonitorEnabled());
+                listView.adapter.update(true);
+                return;
+            case ID_V21_DC_MONITOR_NOW:
+                SaragramNetworkProTools.showDatacenterMonitorDialog(getParentActivity(), this, currentAccount);
                 return;
             default:
                 return;
@@ -220,6 +246,7 @@ public class SaragramProxySettingsActivity extends UniversalFragment implements 
         Context context = getParentActivity();
         FrameLayout container = new FrameLayout(context);
         EditText input = new EditText(context);
+        SaragramUi.styleEditText(input, null);
         input.setSingleLine(false);
         input.setMaxLines(4);
         input.setHint(SaragramStrings.get("proxy_tg_channels_hint"));
@@ -255,6 +282,7 @@ public class SaragramProxySettingsActivity extends UniversalFragment implements 
         Context context = getParentActivity();
         FrameLayout container = new FrameLayout(context);
         EditText input = new EditText(context);
+        SaragramUi.styleEditText(input, null);
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         input.setHint(SaragramStrings.get("proxy_custom_source_hint"));

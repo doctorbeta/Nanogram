@@ -77,7 +77,7 @@ public final class SaragramMessageDetailsHelper {
         builder.setPositiveButton(SaragramStrings.get("copy_action"), (d, w) -> {
             AndroidUtilities.addToClipboard(details);
             if (fragment != null) {
-                BulletinFactory.of(fragment).createCopyBulletin(SaragramStrings.get("profile_id_copied")).show();
+                SaragramUi.showCopyBulletinSafe(fragment, SaragramStrings.get("profile_id_copied"));
             }
             SaragramAccessibility.announce(SaragramStrings.get("profile_id_copied"));
         });
