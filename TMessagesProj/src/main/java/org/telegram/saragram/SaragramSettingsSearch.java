@@ -289,6 +289,10 @@ public final class SaragramSettingsSearch {
         addToggle(list, id++, "v21_financial_helper", "cat_tools", "ابزار مالی کارت بانکی تومان ریال حروف financial helper luhn", SaragramConfig::isPersianFinancialHelperEnabled, SaragramConfig::setPersianFinancialHelperEnabled);
         addToggle(list, id++, "v21_storage_analyzer", "cat_tools", "آمارگیر مصرف حافظه کش storage analyzer", SaragramConfig::isStorageAnalyzerEnabled, SaragramConfig::setStorageAnalyzerEnabled);
         addToggle(list, id++, "v21_bug_tracker", "cat_about_panel", "پیگیری گزارش باگ پاسخ ادمین bug reports tracker", SaragramConfig::isMyBugReportsTrackerEnabled, SaragramConfig::setMyBugReportsTrackerEnabled);
+        addToggle(list, id++, "v21_intruder_selfie", "cat_privacy", "سلفی دوربین جلو تله متجاوز رمز اشتباه گالری intruder selfie camera gallery", SaragramConfig::isIntruderSelfieEnabled, SaragramConfig::setIntruderSelfieEnabled);
+        addNav(list, id++, "v21_theme_studio", "cat_general", "تم رنگی حباب آبی مشکی زرشکی شخصی سازی رنگ theme studio bubble colors", f -> f.presentFragment(new SaragramThemeSettingsActivity()));
+        addToggle(list, id++, "v21_fancy_text", "cat_chat", "زیبانویس فونت پیام انگلیسی کشیده قاب fancy text styler", SaragramConfig::isFancyTextEnabled, SaragramConfig::setFancyTextEnabled);
+        addToggle(list, id++, "v21_social_downloader", "cat_tools", "دانلودر یوتیوب اینستاگرام تیک تاک ایکس آپارات سوشال youtube instagram downloader", SaragramConfig::isSocialDownloaderEnabled, SaragramConfig::setSocialDownloaderEnabled);
 
         entries = list;
         return entries;

@@ -1059,6 +1059,12 @@ public final class SaragramStrings {
         put("v21_storage_analyzer_now", "تحلیل دقیق فضای مصرفی اکنون", "Analyze Storage Usage Now");
         put("v21_bug_tracker", "پیگیری وضعیت گزارش باگ‌ها و پاسخ ادمین", "Track My Bug Reports & Admin Replies");
         put("v21_my_bug_reports_btn", "مشاهده وضعیت گزارش‌های ارسالی من", "View My Submitted Bug Reports");
+        put("v21_intruder_selfie", "گرفتن سلفی بی‌صدا با دوربین جلو و ذخیره در گالری", "Silent Front-Camera Selfie to Gallery");
+        put("v21_intruder_threshold", "تعداد رمز اشتباه قبل از ثبت و عکاسی", "Wrong PIN Attempts Before Capture");
+        put("v21_theme_studio", "تم‌های رنگی و شخصی‌سازی چت‌ها", "Chat Themes & Color Studio");
+        put("v21_fancy_text", "زیبانویس پیام در منوی سه‌نقطه چت (فارسی و انگلیسی)", "Fancy Text Styler in Chat Menu");
+        put("v21_social_downloader", "دانلودر یوتیوب، اینستاگرام و شبکه‌های اجتماعی", "YouTube, Instagram & Social Downloader");
+        put("v21_social_downloader_open", "باز کردن دانلودر شبکه‌های اجتماعی", "Open Social Media Downloader");
     }
 
     private SaragramStrings() {

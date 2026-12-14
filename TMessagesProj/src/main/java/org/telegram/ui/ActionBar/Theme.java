@@ -9704,6 +9704,12 @@ public class Theme {
     }
 
     public static Drawable getCachedWallpaperNonBlocking() {
+        if (org.telegram.saragram.SaragramThemeStudio.isActive()) {
+            Drawable d = org.telegram.saragram.SaragramThemeStudio.getCachedBackgroundDrawable();
+            if (d != null) {
+                return d;
+            }
+        }
         if (themedWallpaper != null) {
             return themedWallpaper;
         } else {

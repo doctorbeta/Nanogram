@@ -133,6 +133,7 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
     private static final int ID_V21_CHANNEL_CLONER_SIG = 6431;
     private static final int ID_V21_CROSS_ACCOUNT_FWD = 644;
     private static final int ID_V21_HASHTAG_INDEX = 647;
+    private static final int ID_V21_FANCY_TEXT = 652;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -321,6 +322,8 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isCrossAccountForwardEnabled()));
         items.add(UItem.asCheck(ID_V21_HASHTAG_INDEX, SaragramStrings.get("v21_hashtag_index"))
                 .setChecked(SaragramConfig.isChannelHashtagIndexEnabled()));
+        items.add(UItem.asCheck(ID_V21_FANCY_TEXT, SaragramStrings.get("v21_fancy_text"))
+                .setChecked(SaragramConfig.isFancyTextEnabled()));
         items.add(UItem.asShadow(SaragramStrings.get("sec_forward_voice_info")));
     }
 
@@ -672,6 +675,9 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 break;
             case ID_V21_HASHTAG_INDEX:
                 SaragramConfig.setChannelHashtagIndexEnabled(!SaragramConfig.isChannelHashtagIndexEnabled());
+                break;
+            case ID_V21_FANCY_TEXT:
+                SaragramConfig.setFancyTextEnabled(!SaragramConfig.isFancyTextEnabled());
                 break;
             default:
                 return;

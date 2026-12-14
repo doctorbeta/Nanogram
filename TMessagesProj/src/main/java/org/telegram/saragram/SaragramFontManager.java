@@ -49,6 +49,29 @@ public final class SaragramFontManager {
         FONT_VERSION.incrementAndGet();
     }
 
+    public static boolean isCalligraphicFontActive() {
+        int mode = SaragramConfig.getFontMode();
+        return mode == SaragramConfig.FONT_NASTALIQ || mode == SaragramConfig.FONT_GULZAR;
+    }
+
+    public static boolean isEnglishCompositeFont(int mode) {
+        return mode == SaragramConfig.FONT_POPPINS
+                || mode == SaragramConfig.FONT_PLAYFAIR
+                || mode == SaragramConfig.FONT_DANCING;
+    }
+
+    public static int getExtraLineSpacingDp() {
+        int userExtra = SaragramConfig.getPersianLineSpacingDp();
+        int mode = SaragramConfig.getFontMode();
+        if (mode == SaragramConfig.FONT_NASTALIQ) {
+            return Math.max(userExtra, 6);
+        }
+        if (mode == SaragramConfig.FONT_GULZAR) {
+            return Math.max(userExtra, 5);
+        }
+        return Math.max(0, userExtra);
+    }
+
     public static boolean isCustomFontActive() {
         int mode = SaragramConfig.getFontMode();
         int weightMode = SaragramConfig.getFontWeightMode();
@@ -205,6 +228,13 @@ public final class SaragramFontManager {
                 if (target != null && cur != target) {
                     tv.setTypeface(target);
                 }
+                if (isCalligraphicFontActive()) {
+                    tv.setIncludeFontPadding(true);
+                    int extraDp = getExtraLineSpacingDp();
+                    if (extraDp > 0) {
+                        tv.setLineSpacing(AndroidUtilities.dp(extraDp), 1.0f);
+                    }
+                }
             }
         }
         if (view instanceof ViewGroup) {
@@ -283,7 +313,7 @@ public final class SaragramFontManager {
             if (assetName == null) {
                 return null;
             }
-            Typeface base = Typeface.createFromAsset(context.getAssets(), assetName);
+            Typeface base = buildCompositeOrSingleTypeface(context, mode, assetName, bold);
             if (base == null) {
                 return null;
             }
@@ -295,6 +325,23 @@ public final class SaragramFontManager {
             FileLog.e("SaragramFontManager failed loading font mode " + mode, e);
             return null;
         }
+    }
+
+    private static Typeface buildCompositeOrSingleTypeface(Context context, int mode, String assetName, boolean bold) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && isEnglishCompositeFont(mode)) {
+            try {
+                android.graphics.fonts.Font primaryFont = new android.graphics.fonts.Font.Builder(context.getAssets(), assetName).build();
+                android.graphics.fonts.FontFamily primaryFamily = new android.graphics.fonts.FontFamily.Builder(primaryFont).build();
+                String faFallback = bold ? "fonts/saragram_vazirmatn_bold.ttf" : "fonts/saragram_vazirmatn_regular.ttf";
+                android.graphics.fonts.Font fallbackFont = new android.graphics.fonts.Font.Builder(context.getAssets(), faFallback).build();
+                android.graphics.fonts.FontFamily fallbackFamily = new android.graphics.fonts.FontFamily.Builder(fallbackFont).build();
+                return new Typeface.CustomFallbackBuilder(primaryFamily)
+                        .addCustomFallback(fallbackFamily)
+                        .build();
+            } catch (Throwable ignore) {
+            }
+        }
+        return Typeface.createFromAsset(context.getAssets(), assetName);
     }
 
     private static String getBundledAsset(int mode, boolean bold) {
@@ -436,7 +483,7 @@ public final class SaragramFontManager {
             case SaragramConfig.FONT_SHABNAM:
                 return SaragramStrings.get("font_shabnam");
             case SaragramConfig.FONT_NASTALIQ:
-                return fa ? "نستعلیق شکسته (خوشنویسی)" : "Noto Nastaliq (Calligraphic)";
+                return fa ? "ایران نستعلیق (خوشنویسی فارسی)" : "IranNastaliq (Persian Calligraphy)";
             case SaragramConfig.FONT_GULZAR:
                 return fa ? "گلزار (نستعلیق خوانا)" : "Gulzar (Nastaliq)";
             case SaragramConfig.FONT_LALEZAR:
@@ -469,7 +516,7 @@ public final class SaragramFontManager {
                 return f.exists() ? Typeface.createFromFile(f) : Typeface.DEFAULT;
             }
             String asset = getBundledAsset(mode, false);
-            return asset != null ? Typeface.createFromAsset(context.getAssets(), asset) : Typeface.DEFAULT;
+            return asset != null ? buildCompositeOrSingleTypeface(context, mode, asset, false) : Typeface.DEFAULT;
         } catch (Throwable ignore) {
             return Typeface.DEFAULT;
         }

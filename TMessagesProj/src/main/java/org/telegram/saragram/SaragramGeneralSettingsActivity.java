@@ -92,6 +92,7 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
     private static final int ID_HIDE_MENU_SAVED = 64;
     private static final int ID_V21_LIVE_FONT_PREVIEW = 645;
     private static final int ID_V21_AUTO_DAY_NIGHT_AMOLED = 648;
+    private static final int ID_V21_THEME_STUDIO = 651;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -145,6 +146,7 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(SaragramStrings.get("sec_calendar_info")));
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_header_chatlist")));
+        items.add(UItem.asButton(ID_V21_THEME_STUDIO, SaragramStrings.get("v21_theme_studio"), SaragramThemeStudio.getCurrentThemeLabel()));
         items.add(UItem.asCheck(ID_AMOLED_PITCH_BLACK, SaragramStrings.get("amoled_pitch_black"))
                 .setChecked(SaragramConfig.isAmoledPitchBlack()));
         items.add(UItem.asCheck(ID_V21_AUTO_DAY_NIGHT_AMOLED, SaragramStrings.get("v21_auto_day_night_amoled"))
@@ -446,6 +448,9 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 SaragramConfig.setAutoDayNightAmoledEnabled(!SaragramConfig.isAutoDayNightAmoledEnabled());
                 SaragramNetworkProTools.checkAutoDayNightAmoledSchedule();
                 break;
+            case ID_V21_THEME_STUDIO:
+                presentFragment(new SaragramThemeSettingsActivity());
+                return;
             default:
                 return;
         }

@@ -41,7 +41,7 @@ public class SaragramSettingsActivity extends UniversalFragment {
 
     @Override
     protected boolean useSimpleActionBar() {
-        return true;
+        return false;
     }
 
     @Override
@@ -109,7 +109,7 @@ public class SaragramSettingsActivity extends UniversalFragment {
 
     @Override
     protected RecyclerListView getListViewForSimpleGlass() {
-        return listView;
+        return null;
     }
 
     @Override

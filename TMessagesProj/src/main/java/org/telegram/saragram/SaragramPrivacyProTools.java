@@ -125,20 +125,52 @@ public final class SaragramPrivacyProTools {
         SharedPreferences p = getPrefs();
         if (p == null) return;
         int fails = p.getInt("consecutive_fails", 0) + 1;
+        int threshold = SaragramConfig.getIntruderAttemptThreshold();
         p.edit().putInt("consecutive_fails", fails).apply();
-        if (fails >= 3) {
-            try {
-                JSONArray arr = new JSONArray(p.getString("intruder_log", "[]"));
-                JSONObject o = new JSONObject();
-                o.put("ts", System.currentTimeMillis());
-                o.put("fails", fails);
-                o.put("where", contextTag == null ? "lock" : contextTag);
-                JSONArray next = new JSONArray();
-                next.put(o);
-                for (int i = 0; i < arr.length() && i < 29; i++) next.put(arr.get(i));
-                p.edit().putString("intruder_log", next.toString()).putInt("consecutive_fails", 0).apply();
-            } catch (Throwable ignore) {
+        if (fails >= threshold) {
+            final long eventTs = System.currentTimeMillis();
+            final String tag = contextTag == null ? "lock" : contextTag;
+            appendIntruderLogEntry(p, eventTs, fails, tag, "");
+            p.edit().putInt("consecutive_fails", 0).apply();
+            if (SaragramConfig.isIntruderSelfieEnabled()) {
+                SaragramIntruderCamera.captureSilentSelfieIfEnabled(ApplicationLoader.applicationContext, savedFileName -> {
+                    SharedPreferences sp = getPrefs();
+                    if (sp != null && !TextUtils.isEmpty(savedFileName)) {
+                        attachSelfieToLatestLog(sp, eventTs, savedFileName);
+                    }
+                });
             }
+        }
+    }
+
+    private static void appendIntruderLogEntry(SharedPreferences p, long ts, int fails, String where, String photoName) {
+        try {
+            JSONArray arr = new JSONArray(p.getString("intruder_log", "[]"));
+            JSONObject o = new JSONObject();
+            o.put("ts", ts);
+            o.put("fails", fails);
+            o.put("where", where);
+            if (!TextUtils.isEmpty(photoName)) o.put("photo", photoName);
+            JSONArray next = new JSONArray();
+            next.put(o);
+            for (int i = 0; i < arr.length() && i < 29; i++) next.put(arr.get(i));
+            p.edit().putString("intruder_log", next.toString()).apply();
+        } catch (Throwable ignore) {
+        }
+    }
+
+    private static void attachSelfieToLatestLog(SharedPreferences p, long ts, String photoName) {
+        try {
+            JSONArray arr = new JSONArray(p.getString("intruder_log", "[]"));
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.optJSONObject(i);
+                if (o != null && o.optLong("ts", 0) == ts) {
+                    o.put("photo", photoName);
+                    p.edit().putString("intruder_log", arr.toString()).apply();
+                    return;
+                }
+            }
+        } catch (Throwable ignore) {
         }
     }
 
@@ -162,9 +194,13 @@ public final class SaragramPrivacyProTools {
                 String t = SaragramConfig.isJalaliEnabled()
                         ? (JalaliCalendar.formatFullDate(ts) + " " + new SimpleDateFormat("HH:mm", Locale.US).format(new Date(ts)))
                         : fmt.format(new Date(ts));
+                String photo = o.optString("photo", "");
                 sb.append("• ").append(t).append(" — ")
-                        .append(fa ? (o.optInt("fails", 3) + " بار رمز اشتباه") : (o.optInt("fails", 3) + " failed PIN attempts"))
-                        .append("\n");
+                        .append(fa ? (o.optInt("fails", 3) + " بار رمز اشتباه") : (o.optInt("fails", 3) + " failed PIN attempts"));
+                if (!TextUtils.isEmpty(photo)) {
+                    sb.append(fa ? (" [سلفی ذخیره شد در گالری: " + photo + "]") : (" [Selfie saved: " + photo + "]"));
+                }
+                sb.append("\n");
             }
         } catch (Throwable ignore) {
         }

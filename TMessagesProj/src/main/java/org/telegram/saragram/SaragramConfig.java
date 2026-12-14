@@ -2914,6 +2914,10 @@ public final class SaragramConfig {
 
     public static boolean isIntruderLogEnabled() { return getBool("v21_intruder_log", false); }
     public static void setIntruderLogEnabled(boolean v) { setBool("v21_intruder_log", v); }
+    public static boolean isIntruderSelfieEnabled() { return getBool("v21_intruder_selfie", false); }
+    public static void setIntruderSelfieEnabled(boolean v) { setBool("v21_intruder_selfie", v); }
+    public static int getIntruderAttemptThreshold() { return getInt("v21_intruder_threshold", 3); }
+    public static void setIntruderAttemptThreshold(int v) { setInt("v21_intruder_threshold", Math.max(1, Math.min(5, v))); }
 
     public static boolean isPerChatGhostEnabled() { return getBool("v21_per_chat_ghost", false); }
     public static void setPerChatGhostEnabled(boolean v) { setBool("v21_per_chat_ghost", v); }
@@ -2977,4 +2981,22 @@ public final class SaragramConfig {
 
     public static boolean isMyBugReportsTrackerEnabled() { return getBool("v21_my_bug_reports", false); }
     public static void setMyBugReportsTrackerEnabled(boolean v) { setBool("v21_my_bug_reports", v); }
+
+    // v2.1.0 Theme Studio (preset 0 = default Telegram theme)
+    public static int getChatThemePreset() { return getInt("v21_chat_theme_preset", 0); }
+    public static void setChatThemePreset(int v) { setInt("v21_chat_theme_preset", Math.max(0, Math.min(9, v))); }
+    public static int getCustomThemeOutBubble() { return getInt("v21_theme_out_bubble", 0xFF1D63ED); }
+    public static void setCustomThemeOutBubble(int c) { setInt("v21_theme_out_bubble", c); }
+    public static int getCustomThemeInBubble() { return getInt("v21_theme_in_bubble", 0xFF161920); }
+    public static void setCustomThemeInBubble(int c) { setInt("v21_theme_in_bubble", c); }
+    public static int getCustomThemeHeader() { return getInt("v21_theme_header", 0xFF0F172A); }
+    public static void setCustomThemeHeader(int c) { setInt("v21_theme_header", c); }
+    public static int getCustomThemeChatBg() { return getInt("v21_theme_chat_bg", 0xFF090C12); }
+    public static void setCustomThemeChatBg(int c) { setInt("v21_theme_chat_bg", c); }
+
+    // v2.1.0 Fancy Text Styler ("Ziba-Nevis") & Social Media Downloader (both default OFF)
+    public static boolean isFancyTextEnabled() { return getBool("v21_fancy_text", false); }
+    public static void setFancyTextEnabled(boolean v) { setBool("v21_fancy_text", v); }
+    public static boolean isSocialDownloaderEnabled() { return getBool("v21_social_downloader", false); }
+    public static void setSocialDownloaderEnabled(boolean v) { setBool("v21_social_downloader", v); }
 }

@@ -310,6 +310,7 @@ public final class SaragramSecurityExtras {
             if (hasPin && pinInput != null) {
                 String entered = pinInput.getText() != null ? pinInput.getText().toString().trim() : "";
                 if (!SaragramChatLockManager.verifyPin(entered)) {
+                    SaragramPrivacyProTools.recordFailedPinAttempt("panic_lock");
                     if (errorView != null) {
                         errorView.setText(fa ? "رمز واردشده نادرست است." : "Incorrect PIN.");
                         errorView.setVisibility(View.VISIBLE);
@@ -318,6 +319,7 @@ public final class SaragramSecurityExtras {
                     pinInput.setText("");
                     return;
                 }
+                SaragramPrivacyProTools.resetFailedPinCounter();
             }
             lockDialog.dismiss();
             activePanicLockDialog = null;

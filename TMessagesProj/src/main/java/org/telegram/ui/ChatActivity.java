@@ -1814,6 +1814,8 @@ public class ChatActivity extends BaseFragment implements
     private final static int chat_menu_music_playlist = 112;
     private final static int chat_menu_hashtag_index = 113;
     private final static int chat_menu_per_chat_ghost = 114;
+    private final static int chat_menu_fancy_text = 115;
+    private final static int chat_menu_social_downloader = 116;
     private ActionBarMenuItem.Item saragramVoiceChangerItem;
     private ActionBarMenuItem saragramQuickActionItem;
     private int saragramSavedReadPosId = 0;
@@ -4533,6 +4535,18 @@ public class ChatActivity extends BaseFragment implements
                             org.telegram.saragram.SaragramStrings.isPersian()
                                     ? (added ? "این چت به لیست حالت روح اضافه شد." : "این چت از لیست حالت روح حذف شد.")
                                     : (added ? "Chat added to Per-Chat Ghost list." : "Chat removed from Per-Chat Ghost list."));
+                } else if (id == chat_menu_fancy_text) {
+                    String curDraft = chatActivityEnterView != null && chatActivityEnterView.getFieldText() != null
+                            ? chatActivityEnterView.getFieldText().toString() : "";
+                    org.telegram.saragram.SaragramFancyTextHelper.showFancyTextDialog(
+                            getParentActivity(), ChatActivity.this, curDraft, styled -> {
+                                if (chatActivityEnterView != null) {
+                                    chatActivityEnterView.setFieldText(styled);
+                                }
+                            });
+                } else if (id == chat_menu_social_downloader) {
+                    org.telegram.saragram.SaragramSocialDownloader.showDownloaderDialog(
+                            getParentActivity(), ChatActivity.this, currentAccount, dialog_id, "");
                 } else if (id == chat_menu_hidden_chat) {
                     org.telegram.saragram.SaragramHiddenChatsManager.toggleHideForChat(ChatActivity.this, dialog_id);
                 } else if (id == chat_menu_no_forwards) {
@@ -5104,6 +5118,14 @@ public class ChatActivity extends BaseFragment implements
                         org.telegram.saragram.SaragramStrings.isPersian()
                                 ? (inGhost ? "حذف از لیست حالت روح" : "افزودن به لیست حالت روح")
                                 : (inGhost ? "Remove from Ghost List" : "Add to Ghost List"));
+            }
+            if (org.telegram.saragram.SaragramConfig.isFancyTextEnabled()) {
+                headerItem.lazilyAddSubItem(chat_menu_fancy_text, R.drawable.msg_edit,
+                        org.telegram.saragram.SaragramStrings.isPersian() ? "زیبانویس پیام" : "Fancy Text Styler");
+            }
+            if (org.telegram.saragram.SaragramConfig.isSocialDownloaderEnabled()) {
+                headerItem.lazilyAddSubItem(chat_menu_social_downloader, R.drawable.msg_download,
+                        org.telegram.saragram.SaragramStrings.isPersian() ? "دانلودر یوتیوب و اینستاگرام" : "Social Media Downloader");
             }
             if (org.telegram.saragram.SaragramConfig.isJalaliDateJumpEnabled() && currentEncryptedChat == null) {
                 headerItem.lazilyAddSubItem(chat_menu_jalali_jump, R.drawable.msg_calendar2, org.telegram.saragram.SaragramStrings.get("jalali_jump_action"));

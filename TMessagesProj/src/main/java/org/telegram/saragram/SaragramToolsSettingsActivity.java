@@ -43,6 +43,8 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
     private static final int ID_V21_FINANCIAL_HELPER = 618;
     private static final int ID_V21_STORAGE_ANALYZER = 642;
     private static final int ID_V21_STORAGE_ANALYZER_NOW = 6421;
+    private static final int ID_V21_SOCIAL_DOWNLOADER = 653;
+    private static final int ID_V21_SOCIAL_DOWNLOADER_OPEN = 6531;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -108,6 +110,11 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(ID_V21_STORAGE_ANALYZER, SaragramStrings.get("v21_storage_analyzer"))
                 .setChecked(SaragramConfig.isStorageAnalyzerEnabled()));
         items.add(UItem.asButton(ID_V21_STORAGE_ANALYZER_NOW, SaragramStrings.get("v21_storage_analyzer_now")));
+        items.add(UItem.asCheck(ID_V21_SOCIAL_DOWNLOADER, SaragramStrings.get("v21_social_downloader"))
+                .setChecked(SaragramConfig.isSocialDownloaderEnabled()));
+        if (SaragramConfig.isSocialDownloaderEnabled()) {
+            items.add(UItem.asButton(ID_V21_SOCIAL_DOWNLOADER_OPEN, SaragramStrings.get("v21_social_downloader_open")));
+        }
     }
 
     @Override
@@ -138,6 +145,8 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
             case ID_V21_FINANCIAL_HELPER: SaragramConfig.setPersianFinancialHelperEnabled(!SaragramConfig.isPersianFinancialHelperEnabled()); refresh(); return;
             case ID_V21_STORAGE_ANALYZER: SaragramConfig.setStorageAnalyzerEnabled(!SaragramConfig.isStorageAnalyzerEnabled()); refresh(); return;
             case ID_V21_STORAGE_ANALYZER_NOW: SaragramNetworkProTools.showStorageAnalyzerDialog(getParentActivity(), this); return;
+            case ID_V21_SOCIAL_DOWNLOADER: SaragramConfig.setSocialDownloaderEnabled(!SaragramConfig.isSocialDownloaderEnabled()); refresh(); return;
+            case ID_V21_SOCIAL_DOWNLOADER_OPEN: SaragramSocialDownloader.showDownloaderDialog(getParentActivity(), this, currentAccount, 0L, ""); return;
             default: return;
         }
     }

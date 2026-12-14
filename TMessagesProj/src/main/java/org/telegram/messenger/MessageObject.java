@@ -8934,6 +8934,15 @@ public class MessageObject {
 
     public static StaticLayout makeStaticLayout(CharSequence text_, TextPaint paint, int width, float lineSpacingMult, float lineSpacingAdd, boolean dontIncludePad, Layout.Alignment alignment, boolean simpleBreak) {
         if (width <= 0) width = 1;
+        int extraDp = org.telegram.saragram.SaragramFontManager.getExtraLineSpacingDp();
+        if (extraDp > 0) {
+            lineSpacingAdd += AndroidUtilities.dp(extraDp);
+        }
+        boolean calligraphic = org.telegram.saragram.SaragramFontManager.isCalligraphicFontActive();
+        if (calligraphic) {
+            dontIncludePad = false;
+        }
+        boolean useFallbackSpacing = calligraphic || org.telegram.saragram.SaragramFontManager.isEnglishCompositeFont(org.telegram.saragram.SaragramConfig.getFontMode());
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             final CharSequence text = /* Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ?
                 PrecomputedText.create(text_, new PrecomputedText.Params.Builder(paint).build()) :*/ text_;
@@ -8948,7 +8957,7 @@ public class MessageObject {
                 builder.setIncludePad(false);
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                builder.setUseLineSpacingFromFallbacks(false);
+                builder.setUseLineSpacingFromFallbacks(useFallbackSpacing);
             }
             StaticLayout layout = builder.build();
 
@@ -8969,14 +8978,14 @@ public class MessageObject {
                     builder.setIncludePad(false);
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    builder.setUseLineSpacingFromFallbacks(false);
+                    builder.setUseLineSpacingFromFallbacks(useFallbackSpacing);
                 }
                 layout = builder.build();
             }
 
             return layout;
         } else {
-            return new StaticLayout(text_, paint, width, alignment, lineSpacingMult, lineSpacingAdd, false);
+            return new StaticLayout(text_, paint, width, alignment, lineSpacingMult, lineSpacingAdd, !dontIncludePad);
         }
     }
 

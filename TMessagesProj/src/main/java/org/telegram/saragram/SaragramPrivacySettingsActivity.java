@@ -65,6 +65,8 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
 
     private static final int ID_V21_CAMOUFLAGE = 631;
     private static final int ID_V21_INTRUDER_LOG = 632;
+    private static final int ID_V21_INTRUDER_SELFIE = 6320;
+    private static final int ID_V21_INTRUDER_THRESHOLD = 6322;
     private static final int ID_V21_INTRUDER_LOG_VIEW = 6321;
     private static final int ID_V21_PER_CHAT_GHOST = 633;
     private static final int ID_V21_PER_CHAT_GHOST_SCOPE = 6331;
@@ -227,6 +229,11 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(ID_V21_INTRUDER_LOG, SaragramStrings.get("v21_intruder_log"))
                 .setChecked(SaragramConfig.isIntruderLogEnabled()));
         if (SaragramConfig.isIntruderLogEnabled()) {
+            items.add(UItem.asCheck(ID_V21_INTRUDER_SELFIE, SaragramStrings.get("v21_intruder_selfie"))
+                    .setChecked(SaragramConfig.isIntruderSelfieEnabled()));
+            int th = SaragramConfig.getIntruderAttemptThreshold();
+            items.add(UItem.asButton(ID_V21_INTRUDER_THRESHOLD, SaragramStrings.get("v21_intruder_threshold"),
+                    SaragramStrings.isPersian() ? (SaragramStrings.toPersianDigits(String.valueOf(th)) + " بار اشتباه") : (th + " wrong attempts")));
             items.add(UItem.asButton(ID_V21_INTRUDER_LOG_VIEW, SaragramStrings.get("v21_intruder_log_view")));
         }
         items.add(UItem.asCheck(ID_V21_PER_CHAT_GHOST, SaragramStrings.get("v21_per_chat_ghost"))
@@ -425,6 +432,19 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
             case ID_V21_INTRUDER_LOG:
                 SaragramConfig.setIntruderLogEnabled(!SaragramConfig.isIntruderLogEnabled());
                 break;
+            case ID_V21_INTRUDER_SELFIE: {
+                boolean next = !SaragramConfig.isIntruderSelfieEnabled();
+                if (next && getParentActivity() != null && !SaragramIntruderCamera.hasCameraPermission(getParentActivity())) {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                        getParentActivity().requestPermissions(new String[]{android.Manifest.permission.CAMERA}, 9432);
+                    }
+                }
+                SaragramConfig.setIntruderSelfieEnabled(next);
+                break;
+            }
+            case ID_V21_INTRUDER_THRESHOLD:
+                showIntruderThresholdDialog();
+                return;
             case ID_V21_INTRUDER_LOG_VIEW:
                 SaragramPrivacyProTools.showIntruderLogDialog(getParentActivity(), this);
                 return;
@@ -465,6 +485,23 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
                 return;
         }
         listView.adapter.update(true);
+    }
+
+    private void showIntruderThresholdDialog() {
+        if (!SaragramUi.isActivityUsable(getParentActivity())) return;
+        boolean fa = SaragramStrings.isPersian();
+        CharSequence[] labels = new CharSequence[5];
+        for (int i = 0; i < 5; i++) {
+            int n = i + 1;
+            labels[i] = fa ? (SaragramStrings.toPersianDigits(String.valueOf(n)) + " بار رمز اشتباه") : (n + " failed PIN attempt(s)");
+        }
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        b.setTitle(SaragramStrings.get("v21_intruder_threshold"));
+        b.setItems(labels, (d, which) -> {
+            SaragramConfig.setIntruderAttemptThreshold(which + 1);
+            if (listView != null && listView.adapter != null) listView.adapter.update(true);
+        });
+        SaragramUi.showDialogSafe(getParentActivity(), this, b);
     }
 
     private void showAutoLockTimeoutDialog() {
