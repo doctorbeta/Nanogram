@@ -1142,7 +1142,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
         if (isAppLock()) {
             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didSetPasscode);
         }
-        org.telegram.saragram.SaragramPrivacyProTools.resetFailedPinAttempts();
+        org.telegram.saragram.SaragramPrivacyProTools.resetFailedPinCounter();
         setOnTouchListener(null);
         if (delegate != null) {
             delegate.didAcceptedPassword(this);

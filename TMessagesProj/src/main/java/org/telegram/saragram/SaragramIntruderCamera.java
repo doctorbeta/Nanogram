@@ -196,7 +196,7 @@ public final class SaragramIntruderCamera {
                     cleanup.run();
                 }
             }, handler);
-        } catch (CameraAccessException | SecurityException | RuntimeException e) {
+        } catch (Throwable e) {
             if (thread != null) {
                 try { thread.quitSafely(); } catch (Throwable ignore) {}
             }
