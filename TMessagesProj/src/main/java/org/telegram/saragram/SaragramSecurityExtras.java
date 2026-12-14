@@ -98,8 +98,7 @@ public final class SaragramSecurityExtras {
         }
         boolean fa = SaragramStrings.isPersian();
         if (fragment != null) {
-            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info,
-                    fa ? "در حال بررسی مقصد واقعی لینک..." : "Checking real destination URL...").show();
+            SaragramUi.showBulletinSafe(fragment, R.raw.info, fa ? "در حال بررسی مقصد واقعی لینک..." : "Checking real destination URL...");
         }
         new Thread(() -> {
             String resolved = resolveRedirects(shortUrl, 5);
@@ -198,7 +197,7 @@ public final class SaragramSecurityExtras {
         shakeListener = null;
     }
 
-    private static void triggerPanicLock(Activity activity) {
+    public static void triggerPanicLock(Activity activity) {
         AndroidUtilities.runOnUIThread(() -> {
             if (activity == null || activity.isFinishing()) return;
             try {
@@ -311,6 +310,7 @@ public final class SaragramSecurityExtras {
             if (hasPin && pinInput != null) {
                 String entered = pinInput.getText() != null ? pinInput.getText().toString().trim() : "";
                 if (!SaragramChatLockManager.verifyPin(entered)) {
+                    SaragramPrivacyProTools.recordFailedPinAttempt("panic_lock");
                     if (errorView != null) {
                         errorView.setText(fa ? "رمز واردشده نادرست است." : "Incorrect PIN.");
                         errorView.setVisibility(View.VISIBLE);
@@ -319,6 +319,7 @@ public final class SaragramSecurityExtras {
                     pinInput.setText("");
                     return;
                 }
+                SaragramPrivacyProTools.resetFailedPinCounter();
             }
             lockDialog.dismiss();
             activePanicLockDialog = null;

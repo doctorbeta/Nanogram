@@ -220,6 +220,14 @@ public final class SaragramAntiDeleteManager {
             }
             if (!TextUtils.isEmpty(currentText)) {
                 sb.append("\n\n").append(SaragramStrings.get("edit_history_current")).append("\n").append(currentText);
+                if (SaragramConfig.isEditDiffViewEnabled() && arr.length() > 0) {
+                    JSONObject lastObj = arr.optJSONObject(arr.length() - 1);
+                    String lastOld = lastObj != null ? lastObj.optString("text", "") : "";
+                    String diff = SaragramChatProTools.buildAccessibleDiff(lastOld, currentText);
+                    if (!TextUtils.isEmpty(diff)) {
+                        sb.append("\n\n").append(SaragramStrings.isPersian() ? "مقایسه تفاوت تغییرات:\n" : "Edit Diff:\n").append(diff);
+                    }
+                }
             }
             return sb.toString();
         } catch (Exception e) {

@@ -99,7 +99,7 @@ public class SaragramRemindersActivity extends UniversalFragment {
         b.setMessage(r.snippet);
         b.setPositiveButton(SaragramStrings.get("clear"), (d, w) -> {
             SaragramReminderManager.cancelReminder(getParentActivity(), r.id);
-            BulletinFactory.of(this).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("reminder_cancelled")).show();
+            SaragramUi.showBulletinSafe(this, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("reminder_cancelled"));
             if (listView != null && listView.adapter != null) {
                 listView.adapter.update(true);
             }

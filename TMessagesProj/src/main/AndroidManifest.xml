@@ -135,6 +135,34 @@
 
         <activity-alias
             android:enabled="false"
+            android:name="org.telegram.saragram.CalcAlias"
+            android:targetActivity="org.telegram.ui.LaunchActivity"
+            android:label="Calculator"
+            android:icon="@mipmap/icon_3_launcher"
+            android:roundIcon="@mipmap/icon_3_launcher_round"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:enabled="false"
+            android:name="org.telegram.saragram.NotesAlias"
+            android:targetActivity="org.telegram.ui.LaunchActivity"
+            android:label="Notes"
+            android:icon="@mipmap/icon_4_launcher"
+            android:roundIcon="@mipmap/icon_4_launcher_round"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:enabled="false"
             android:name="org.telegram.messenger.VintageIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
             android:icon="@mipmap/icon_6_launcher"
@@ -750,6 +778,21 @@
         <receiver
             android:name="org.telegram.saragram.SaragramCallAlarmReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name="org.telegram.saragram.SaragramRecurringMsgReceiver"
+            android:exported="false" />
+
+        <service
+            android:name="org.telegram.saragram.SaragramQuickVoiceTileService"
+            android:label="Saragram Voice Note"
+            android:icon="@drawable/input_mic"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
     </application>
 

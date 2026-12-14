@@ -70,6 +70,17 @@ public class SaragramMediaSettingsActivity extends UniversalFragment {
     private static final int ID_DISABLE_VID_AUTOPLAY = 52;
     private static final int ID_EXPORT_VOICE_NAME = 53;
 
+    private static final int ID_V21_SKIP_SILENCE = 611;
+    private static final int ID_V21_AUDIO_TIMESTAMPS = 612;
+    private static final int ID_V21_EXTRACT_AUDIO = 613;
+    private static final int ID_V21_MEDIA_TO_GIF = 614;
+    private static final int ID_V21_REVERSE_IMG = 615;
+    private static final int ID_V21_MANUAL_COMPRESSOR = 616;
+    private static final int ID_V21_ENHANCED_MINI_BAR = 617;
+    private static final int ID_V21_MEDIA_PLAYLIST = 619;
+    private static final int ID_V21_QUICK_VOICE_TILE = 620;
+    private static final int ID_V21_CHANNEL_SUBFOLDER = 646;
+
     @Override
     protected boolean useSimpleActionBar() {
         return true;
@@ -156,6 +167,18 @@ public class SaragramMediaSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(ID_VID_GESTURES, SaragramStrings.get("video_swipe_gestures")).setChecked(SaragramConfig.isVideoSwipeGestures()));
         items.add(UItem.asCheck(ID_UNLIMITED_ZOOM, SaragramStrings.get("unlimited_photo_zoom")).setChecked(SaragramConfig.isUnlimitedPhotoZoom()));
         items.add(UItem.asCheck(ID_DISABLE_VID_AUTOPLAY, SaragramStrings.get("disable_video_gif_autoplay")).setChecked(SaragramConfig.isDisableVideoGifAutoplay()));
+
+        items.add(UItem.asHeader(SaragramStrings.get("sec_v21_pro")));
+        items.add(UItem.asCheck(ID_V21_SKIP_SILENCE, SaragramStrings.get("v21_skip_silence")).setChecked(SaragramConfig.isSkipSilenceEnabled()));
+        items.add(UItem.asCheck(ID_V21_AUDIO_TIMESTAMPS, SaragramStrings.get("v21_audio_timestamps")).setChecked(SaragramConfig.isAudioTimestampsEnabled()));
+        items.add(UItem.asCheck(ID_V21_EXTRACT_AUDIO, SaragramStrings.get("v21_extract_audio")).setChecked(SaragramConfig.isVideoToAudioEnabled()));
+        items.add(UItem.asCheck(ID_V21_MEDIA_TO_GIF, SaragramStrings.get("v21_media_to_gif_sticker")).setChecked(SaragramConfig.isQuickGifStickerMakerEnabled()));
+        items.add(UItem.asCheck(ID_V21_REVERSE_IMG, SaragramStrings.get("v21_reverse_img_search")).setChecked(SaragramConfig.isReverseImageSearchEnabled()));
+        items.add(UItem.asCheck(ID_V21_MANUAL_COMPRESSOR, SaragramStrings.get("v21_manual_compressor")).setChecked(SaragramConfig.isManualMediaCompressorEnabled()));
+        items.add(UItem.asCheck(ID_V21_ENHANCED_MINI_BAR, SaragramStrings.get("v21_enhanced_mini_bar")).setChecked(SaragramConfig.isEnhancedMiniAudioBarEnabled()));
+        items.add(UItem.asCheck(ID_V21_MEDIA_PLAYLIST, SaragramStrings.get("v21_media_playlist")).setChecked(SaragramConfig.isChannelMusicPlaylistEnabled()));
+        items.add(UItem.asCheck(ID_V21_QUICK_VOICE_TILE, SaragramStrings.get("v21_quick_voice_tile")).setChecked(SaragramConfig.isQuickVoiceTileEnabled()));
+        items.add(UItem.asCheck(ID_V21_CHANNEL_SUBFOLDER, SaragramStrings.get("v21_channel_subfolder")).setChecked(SaragramConfig.isChannelSubfolderSaveEnabled()));
     }
 
     private String getAudioOutLabel() {
@@ -284,6 +307,16 @@ public class SaragramMediaSettingsActivity extends UniversalFragment {
             case ID_VID_GESTURES: SaragramConfig.setVideoSwipeGestures(!SaragramConfig.isVideoSwipeGestures()); refresh(); return;
             case ID_UNLIMITED_ZOOM: SaragramConfig.setUnlimitedPhotoZoom(!SaragramConfig.isUnlimitedPhotoZoom()); refresh(); return;
             case ID_DISABLE_VID_AUTOPLAY: SaragramConfig.setDisableVideoGifAutoplay(!SaragramConfig.isDisableVideoGifAutoplay()); refresh(); return;
+            case ID_V21_SKIP_SILENCE: SaragramConfig.setSkipSilenceEnabled(!SaragramConfig.isSkipSilenceEnabled()); refresh(); return;
+            case ID_V21_AUDIO_TIMESTAMPS: SaragramConfig.setAudioTimestampsEnabled(!SaragramConfig.isAudioTimestampsEnabled()); refresh(); return;
+            case ID_V21_EXTRACT_AUDIO: SaragramConfig.setVideoToAudioEnabled(!SaragramConfig.isVideoToAudioEnabled()); refresh(); return;
+            case ID_V21_MEDIA_TO_GIF: SaragramConfig.setQuickGifStickerMakerEnabled(!SaragramConfig.isQuickGifStickerMakerEnabled()); refresh(); return;
+            case ID_V21_REVERSE_IMG: SaragramConfig.setReverseImageSearchEnabled(!SaragramConfig.isReverseImageSearchEnabled()); refresh(); return;
+            case ID_V21_MANUAL_COMPRESSOR: SaragramConfig.setManualMediaCompressorEnabled(!SaragramConfig.isManualMediaCompressorEnabled()); refresh(); return;
+            case ID_V21_ENHANCED_MINI_BAR: SaragramConfig.setEnhancedMiniAudioBarEnabled(!SaragramConfig.isEnhancedMiniAudioBarEnabled()); refresh(); return;
+            case ID_V21_MEDIA_PLAYLIST: SaragramConfig.setChannelMusicPlaylistEnabled(!SaragramConfig.isChannelMusicPlaylistEnabled()); refresh(); return;
+            case ID_V21_QUICK_VOICE_TILE: SaragramConfig.setQuickVoiceTileEnabled(!SaragramConfig.isQuickVoiceTileEnabled()); refresh(); return;
+            case ID_V21_CHANNEL_SUBFOLDER: SaragramConfig.setChannelSubfolderSaveEnabled(!SaragramConfig.isChannelSubfolderSaveEnabled()); refresh(); return;
             default: return;
         }
     }
@@ -300,7 +333,7 @@ public class SaragramMediaSettingsActivity extends UniversalFragment {
             }
             String label = tree.getLastPathSegment();
             SaragramConfig.setCustomDownloadDir(tree.toString(), label != null ? label : "Custom");
-            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, SaragramStrings.get("save")).show();
+            SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("save"));
             refresh();
         }
     }

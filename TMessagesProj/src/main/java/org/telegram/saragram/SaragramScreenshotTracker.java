@@ -51,7 +51,7 @@ public final class SaragramScreenshotTracker {
         SaragramAccessibility.announce(alertText);
         if (fragment != null) {
             try {
-                BulletinFactory.of(fragment).createErrorBulletin(alertText).show();
+                SaragramUi.showErrorBulletinSafe(fragment, alertText);
             } catch (Throwable ignore) {
             }
         }

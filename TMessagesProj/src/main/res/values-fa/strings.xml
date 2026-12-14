@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="AppName">ساراگرام</string>
+    <string name="AppNameBeta">ساراگرام بتا</string>
+    <string name="NotificationHiddenName">ساراگرام</string>
+    <string name="NotificationHiddenChatName">ساراگرام</string>
+    <string name="SecretChatName">ساراگرام</string>
+</resources>

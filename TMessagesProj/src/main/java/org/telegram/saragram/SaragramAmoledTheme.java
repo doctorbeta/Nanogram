@@ -17,6 +17,9 @@ public final class SaragramAmoledTheme {
     }
 
     public static int maybeOverrideColor(int key, int original) {
+        if (SaragramThemeStudio.isActive()) {
+            return SaragramThemeStudio.maybeOverrideColor(key, original);
+        }
         if (!SaragramConfig.isAmoledPitchBlack() || !Theme.isCurrentThemeDark()) {
             return original;
         }

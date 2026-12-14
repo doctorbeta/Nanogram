@@ -32,7 +32,7 @@ public final class SaragramChatAnalytics {
         }
         if (messages == null || messages.isEmpty()) {
             if (fragment != null) {
-                BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("chat_analytics_empty")).show();
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("chat_analytics_empty"));
             }
             return;
         }
@@ -81,7 +81,7 @@ public final class SaragramChatAnalytics {
 
         if (total == 0) {
             if (fragment != null) {
-                BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("chat_analytics_empty")).show();
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("chat_analytics_empty"));
             }
             return;
         }
@@ -129,7 +129,7 @@ public final class SaragramChatAnalytics {
         builder.setNeutralButton(SaragramStrings.get("copy_text"), (d, w) -> {
             AndroidUtilities.addToClipboard(report);
             if (fragment != null) {
-                BulletinFactory.of(fragment).createCopyBulletin(SaragramStrings.get("acc_copied_announcement")).show();
+                SaragramUi.showCopyBulletinSafe(fragment, SaragramStrings.get("acc_copied_announcement"));
             }
         });
         if (fragment != null) {

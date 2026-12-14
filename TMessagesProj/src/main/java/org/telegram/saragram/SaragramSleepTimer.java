@@ -114,7 +114,7 @@ public final class SaragramSleepTimer {
             String status = getStatusLabel();
             String msg = SaragramStrings.format("sleep_set_fmt", status);
             if (fragment != null) {
-                BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, msg).show();
+                SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, msg);
             }
             SaragramAccessibility.announce(msg);
             if (onChanged != null) {

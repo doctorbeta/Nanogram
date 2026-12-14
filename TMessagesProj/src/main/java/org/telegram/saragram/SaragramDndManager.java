@@ -143,7 +143,7 @@ public final class SaragramDndManager {
                 playEventTone(EVENT_ONLINE);
                 SaragramAccessibility.announce(msg);
                 try {
-                    android.widget.Toast.makeText(ApplicationLoader.applicationContext, msg, android.widget.Toast.LENGTH_SHORT).show();
+                    SaragramUi.showToastSafe(ApplicationLoader.applicationContext, msg, android.widget.Toast.LENGTH_SHORT);
                 } catch (Throwable ignore) {
                 }
             });

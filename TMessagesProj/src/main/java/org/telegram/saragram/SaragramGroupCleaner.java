@@ -121,7 +121,7 @@ public final class SaragramGroupCleaner {
                 ? SaragramStrings.format("delete_my_msgs_done_fmt", count)
                 : SaragramStrings.get("delete_my_msgs_none");
         if (fragment != null) {
-            BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, text).show();
+            SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, text);
         }
         SaragramAccessibility.announce(text);
     }

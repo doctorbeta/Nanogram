@@ -134,6 +134,10 @@ public final class SaragramQuickRepliesManager {
             }
             Template chosen = list.get(which);
             String expanded = expandVariables(chosen.body);
+            if (fragment instanceof org.telegram.ui.ChatActivity) {
+                org.telegram.ui.ChatActivity ca = (org.telegram.ui.ChatActivity) fragment;
+                expanded = SaragramChatProTools.expandTemplateVariables(expanded, ca.getCurrentAccount(), ca.getDialogId());
+            }
             Editable ed = enterView.getEditField().getText();
             if (ed != null) {
                 int start = Math.max(0, enterView.getEditField().getSelectionStart());
@@ -218,6 +222,7 @@ public final class SaragramQuickRepliesManager {
         box.setPadding(pad, AndroidUtilities.dp(8), pad, AndroidUtilities.dp(8));
 
         EditText titleIn = new EditText(context);
+        SaragramUi.styleEditText(titleIn, null);
         titleIn.setSingleLine(true);
         titleIn.setHint(SaragramStrings.get("quick_replies_title_hint"));
         titleIn.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
@@ -225,6 +230,7 @@ public final class SaragramQuickRepliesManager {
         box.addView(titleIn);
 
         EditText bodyIn = new EditText(context);
+        SaragramUi.styleEditText(bodyIn, null);
         bodyIn.setMinLines(3);
         bodyIn.setHint(SaragramStrings.get("quick_replies_body_hint"));
         bodyIn.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
@@ -240,7 +246,7 @@ public final class SaragramQuickRepliesManager {
             if (!b.isEmpty()) {
                 addTemplate(t, b);
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("quick_replies_saved")).show();
+                    SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("quick_replies_saved"));
                 }
                 if (onAdded != null) {
                     onAdded.run();

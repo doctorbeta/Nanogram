@@ -293,7 +293,7 @@ public final class SaragramCallScheduler {
             if (triggerMs <= System.currentTimeMillis() + 10_000L) {
                 String err = SaragramStrings.get("call_schedule_past_error");
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createErrorBulletin(err).show();
+                    SaragramUi.showErrorBulletinSafe(fragment, err);
                 }
                 SaragramAccessibility.announce(err);
                 return;
@@ -360,7 +360,7 @@ public final class SaragramCallScheduler {
 
         String doneMsg = SaragramStrings.format("call_schedule_done_fmt", item.userName, formattedTime);
         if (fragment != null) {
-            BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, doneMsg).show();
+            SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, doneMsg);
         }
         SaragramAccessibility.announce(doneMsg);
     }

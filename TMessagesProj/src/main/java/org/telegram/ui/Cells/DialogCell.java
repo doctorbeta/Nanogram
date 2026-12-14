@@ -3371,7 +3371,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                             pollVotesMentionCount = unreadCounts.pollVotesMentionCount;
                             hasUnmutedCommunityDialogs = unreadCounts.hasUnmutedUnreadDialogs;
                         } else {
-                            unreadCount = dialog.unread_count;
+                            unreadCount = org.telegram.saragram.SaragramGhostManager.getEffectiveUnreadCount(currentAccount, dialog);
                             mentionCount = dialog.unread_mentions_count;
                             reactionMentionCount = dialog.unread_reactions_count;
                             pollVotesMentionCount = dialog.unread_poll_votes_count;

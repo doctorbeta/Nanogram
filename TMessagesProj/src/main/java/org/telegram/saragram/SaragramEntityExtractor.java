@@ -40,7 +40,7 @@ public final class SaragramEntityExtractor {
         CharSequence raw = !TextUtils.isEmpty(msg.messageText) ? msg.messageText : msg.caption;
         if (TextUtils.isEmpty(raw)) {
             if (fragment != null) {
-                BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("extract_entities_none")).show();
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("extract_entities_none"));
             }
             return;
         }
@@ -54,7 +54,7 @@ public final class SaragramEntityExtractor {
 
         if (found.isEmpty()) {
             if (fragment != null) {
-                BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("extract_entities_none")).show();
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("extract_entities_none"));
             }
             return;
         }
@@ -71,7 +71,7 @@ public final class SaragramEntityExtractor {
         builder.setPositiveButton(SaragramStrings.get("extract_copy_all"), (d, w) -> {
             AndroidUtilities.addToClipboard(TextUtils.join("\n", list));
             if (fragment != null) {
-                BulletinFactory.of(fragment).createCopyBulletin(SaragramStrings.get("acc_copied_announcement")).show();
+                SaragramUi.showCopyBulletinSafe(fragment, SaragramStrings.get("acc_copied_announcement"));
             }
         });
         builder.setNegativeButton(SaragramStrings.get("cancel"), null);
@@ -107,7 +107,7 @@ public final class SaragramEntityExtractor {
             }
         }
         if (fragment != null) {
-            BulletinFactory.of(fragment).createCopyBulletin(SaragramStrings.get("acc_copied_announcement")).show();
+            SaragramUi.showCopyBulletinSafe(fragment, SaragramStrings.get("acc_copied_announcement"));
         }
     }
 }

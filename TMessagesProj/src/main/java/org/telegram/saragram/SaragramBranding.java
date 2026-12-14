@@ -15,9 +15,9 @@ public final class SaragramBranding {
             Pattern.UNICODE_CASE
     );
 
-    // Matches Persian/Arabic spellings (including optional diacritics or half-spaces).
+    // Matches Persian/Arabic spellings (including diacritics, Kashida \u0640, or zero-width joiners).
     private static final Pattern FA_AR_TELEGRAM = Pattern.compile(
-            "ت[\u064B-\u065F\u200C]?ل[\u064B-\u065F\u200C]?[یي]?[گغ]رام|ت[\u064B-\u065F\u200C]?[یي]ل[یي]جرام|تل[یي]جرام"
+            "ت[\u064B-\u065F\u0640\u200C\u200D]?ل[\u064B-\u065F\u0640\u200C\u200D]?[یي]?[\u0640\u200C]?[گغ][\u0640\u200C]?رام|ت[\u064B-\u065F\u0640\u200C\u200D]?[یي]ل[یي]جرام|تل[یي]جرام"
     );
 
     private static final Pattern RU_TELEGRAM = Pattern.compile("Телеграм", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
@@ -73,7 +73,22 @@ public final class SaragramBranding {
                 out = RU_TELEGRAM.matcher(out).replaceAll("Saragram");
             }
         }
-        return SaragramCustomLanguageManager.apply(key, out);
+        return SaragramCustomLanguageManager.apply(key, stringRes, out);
+    }
+
+    /**
+     * Guards header/title CharSequences so "Telegram" / "تلگرام" can never appear in ActionBar or Stories titles.
+     */
+    public static CharSequence rebrandHeader(CharSequence value) {
+        if (TextUtils.isEmpty(value)) {
+            return value;
+        }
+        String raw = value.toString();
+        if (!mayContainBrand(raw)) {
+            return value;
+        }
+        String fixed = rebrand(null, 0, raw);
+        return TextUtils.equals(raw, fixed) ? value : fixed;
     }
 
     private static boolean mayContainBrand(String s) {

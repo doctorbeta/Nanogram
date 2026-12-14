@@ -81,8 +81,7 @@ public final class SaragramAdminToolkit {
         req.limit = 200;
 
         if (fragment != null) {
-            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info,
-                    fa ? "در حال بررسی لیست اعضا برای اکانت‌های حذف‌شده..." : "Scanning members for deleted accounts...").show();
+            SaragramUi.showBulletinSafe(fragment, R.raw.info, fa ? "در حال بررسی لیست اعضا برای اکانت‌های حذف‌شده..." : "Scanning members for deleted accounts...");
         }
         ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (!(response instanceof TLRPC.TL_channels_channelParticipants)) {
@@ -104,8 +103,7 @@ public final class SaragramAdminToolkit {
             }
             if (deletedUsers.isEmpty()) {
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check,
-                            fa ? "هیچ اکانت حذف‌شده‌ای در ۲۰۰ عضو اخیر پیدا نشد." : "No deleted accounts found.").show();
+                    SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, fa ? "هیچ اکانت حذف‌شده‌ای در ۲۰۰ عضو اخیر پیدا نشد." : "No deleted accounts found.");
                 }
                 return;
             }
@@ -182,8 +180,7 @@ public final class SaragramAdminToolkit {
             } else {
                 AndroidUtilities.addToClipboard(content);
                 if (fragment != null) {
-                    BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check,
-                            fa ? ("لیست " + res.users.size() + " عضو کپی شد.") : ("Copied " + res.users.size() + " members.")).show();
+                    SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, fa ? ("لیست " + res.users.size() + " عضو کپی شد.") : ("Copied " + res.users.size() + " members."));
                 }
             }
         }));

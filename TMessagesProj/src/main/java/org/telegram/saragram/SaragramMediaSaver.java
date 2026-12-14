@@ -38,7 +38,7 @@ public final class SaragramMediaSaver {
         File source = FileLoader.getInstance(account).getPathToMessage(msg.messageOwner);
         if (source == null || !source.exists() || source.length() == 0) {
             if (fragment != null) {
-                BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("save_voice_not_downloaded")).show();
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("save_voice_not_downloaded"));
             }
             return;
         }
@@ -57,19 +57,30 @@ public final class SaragramMediaSaver {
             datePart = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(new Date(ts));
         }
         final String fileName = prefix + datePart + "_" + msg.getId() + "." + ext;
+        String subFolder = "Saragram";
+        if (SaragramConfig.isChannelSubfolderSaveEnabled()) {
+            long did = msg.getDialogId();
+            if (did < 0) {
+                org.telegram.tgnet.TLRPC.Chat ch = org.telegram.messenger.MessagesController.getInstance(account).getChat(-did);
+                if (ch != null && !TextUtils.isEmpty(ch.title)) {
+                    subFolder = SaragramNetworkProTools.resolveChannelSubfolder(ch.title);
+                }
+            }
+        }
+        final String targetSubFolder = subFolder;
 
         Utilities.globalQueue.postRunnable(() -> {
-            boolean ok = copyToDownloads(context, source, fileName, mime);
+            boolean ok = saveFileToSaragramDownloads(context, source, fileName, mime, targetSubFolder);
             AndroidUtilities.runOnUIThread(() -> {
                 if (fragment == null) {
                     return;
                 }
                 if (ok) {
                     String doneMsg = SaragramStrings.format("save_voice_done_fmt", fileName);
-                    BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, doneMsg).show();
+                    SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, doneMsg);
                     SaragramAccessibility.announce(doneMsg);
                 } else {
-                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("save_voice_failed")).show();
+                    SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("save_voice_failed"));
                 }
             });
         });
@@ -108,17 +119,22 @@ public final class SaragramMediaSaver {
     }
 
     private static boolean copyToDownloads(Context context, File source, String fileName, String mime) {
+        return saveFileToSaragramDownloads(context, source, fileName, mime, "Saragram");
+    }
+
+    public static boolean saveFileToSaragramDownloads(Context context, File source, String fileName, String mime, String relativeSubfolder) {
         Uri customSaved = copyToCustomDirectory(context, source, fileName, mime);
         if (customSaved != null) {
             return true;
         }
+        String sub = TextUtils.isEmpty(relativeSubfolder) ? "Saragram" : relativeSubfolder;
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ContentResolver resolver = context.getContentResolver();
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
                 values.put(MediaStore.Downloads.MIME_TYPE, mime);
-                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Saragram");
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + sub);
                 Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                 if (uri == null) {
                     return false;
@@ -132,7 +148,7 @@ public final class SaragramMediaSaver {
                 }
                 return true;
             } else {
-                File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Saragram");
+                File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), sub);
                 if (!dir.exists()) {
                     dir.mkdirs();
                 }
@@ -164,7 +180,7 @@ public final class SaragramMediaSaver {
         File source = FileLoader.getInstance(account).getPathToMessage(msg.messageOwner);
         if (source == null || !source.exists() || source.length() == 0) {
             if (fragment != null) {
-                BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("save_voice_not_downloaded")).show();
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("save_voice_not_downloaded"));
             }
             return;
         }
@@ -229,14 +245,14 @@ public final class SaragramMediaSaver {
                 if (ok) {
                     String doneMsg = SaragramStrings.format("save_voice_done_fmt", fileName);
                     if (fragment != null) {
-                        BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, doneMsg).show();
+                        SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, doneMsg);
                     }
                     SaragramAccessibility.announce(doneMsg);
                     if (shareAfter && finalShare != null && finalShare.exists()) {
                         shareFile(context, finalShare, mime);
                     }
                 } else if (fragment != null) {
-                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("save_voice_failed")).show();
+                    SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("save_voice_failed"));
                 }
             });
         });
@@ -374,7 +390,7 @@ public final class SaragramMediaSaver {
                 String feedback = savedOk
                         ? SaragramStrings.format("save_timed_media_done_fmt", fileName)
                         : SaragramStrings.get("save_timed_media_failed");
-                android.widget.Toast.makeText(appCtx, feedback, android.widget.Toast.LENGTH_SHORT).show();
+                SaragramUi.showToastSafe(appCtx, feedback, android.widget.Toast.LENGTH_SHORT);
                 SaragramAccessibility.announce(feedback);
             });
         });

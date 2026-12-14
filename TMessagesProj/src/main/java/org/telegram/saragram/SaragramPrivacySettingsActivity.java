@@ -63,6 +63,23 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
     private static final int ID_SHAKE_SENSITIVITY = 60;
     private static final int ID_PRIVACY_ANONYMIZE = 61;
 
+    private static final int ID_V21_CAMOUFLAGE = 631;
+    private static final int ID_V21_INTRUDER_LOG = 632;
+    private static final int ID_V21_INTRUDER_SELFIE = 6320;
+    private static final int ID_V21_INTRUDER_THRESHOLD = 6322;
+    private static final int ID_V21_INTRUDER_LOG_VIEW = 6321;
+    private static final int ID_V21_PER_CHAT_GHOST = 633;
+    private static final int ID_V21_PER_CHAT_GHOST_SCOPE = 6331;
+    private static final int ID_V21_PHISHING_SHIELD = 634;
+    private static final int ID_V21_DEEP_METADATA = 635;
+    private static final int ID_V21_AUTO_LOCK_TIMEOUT = 636;
+    private static final int ID_V21_DESTRUCTIVE_GUARD = 637;
+    private static final int ID_V21_ANTI_SPAM = 638;
+    private static final int ID_V21_SESSION_WATCHDOG = 639;
+    private static final int ID_V21_SESSION_WATCHDOG_NOW = 6391;
+    private static final int ID_V21_ENCRYPTED_BACKUP = 640;
+    private static final int ID_V21_ENCRYPTED_BACKUP_OPEN = 6401;
+
     @Override
     protected boolean useSimpleActionBar() {
         return true;
@@ -204,6 +221,50 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
         }
         items.add(UItem.asCheck(ID_PRIVACY_ANONYMIZE, SaragramStrings.get("v2_privacy_anonymize"))
                 .setChecked(SaragramConfig.isPrivacyAnonymizeMode()));
+
+        items.add(UItem.asHeader(SaragramStrings.get("sec_v21_pro")));
+        int disg = SaragramConfig.getAppDisguiseMode();
+        String disgLabel = disg == 1 ? "Calculator" : (disg == 2 ? "Notes" : SaragramStrings.get("font_default"));
+        items.add(UItem.asButton(ID_V21_CAMOUFLAGE, SaragramStrings.get("v21_app_camouflage"), disgLabel));
+        items.add(UItem.asCheck(ID_V21_INTRUDER_LOG, SaragramStrings.get("v21_intruder_log"))
+                .setChecked(SaragramConfig.isIntruderLogEnabled()));
+        if (SaragramConfig.isIntruderLogEnabled()) {
+            items.add(UItem.asCheck(ID_V21_INTRUDER_SELFIE, SaragramStrings.get("v21_intruder_selfie"))
+                    .setChecked(SaragramConfig.isIntruderSelfieEnabled()));
+            int th = SaragramConfig.getIntruderAttemptThreshold();
+            items.add(UItem.asButton(ID_V21_INTRUDER_THRESHOLD, SaragramStrings.get("v21_intruder_threshold"),
+                    SaragramStrings.isPersian() ? (SaragramStrings.toPersianDigits(String.valueOf(th)) + " بار اشتباه") : (th + " wrong attempts")));
+            items.add(UItem.asButton(ID_V21_INTRUDER_LOG_VIEW, SaragramStrings.get("v21_intruder_log_view")));
+        }
+        items.add(UItem.asCheck(ID_V21_PER_CHAT_GHOST, SaragramStrings.get("v21_per_chat_ghost"))
+                .setChecked(SaragramConfig.isPerChatGhostEnabled()));
+        if (SaragramConfig.isPerChatGhostEnabled()) {
+            int ghostScope = SaragramGhostManager.getPerChatScopeMode();
+            String ghostScopeLabel = ghostScope == 1 ? (SaragramStrings.isPersian() ? "لیست منتخب" : "Whitelist")
+                    : (ghostScope == 2 ? (SaragramStrings.isPersian() ? "به جز استثناها" : "Blacklist")
+                    : (SaragramStrings.isPersian() ? "همه چت‌ها" : "All"));
+            items.add(UItem.asButton(ID_V21_PER_CHAT_GHOST_SCOPE, SaragramStrings.get("v21_per_chat_ghost_scope"), ghostScopeLabel));
+        }
+        items.add(UItem.asCheck(ID_V21_PHISHING_SHIELD, SaragramStrings.get("v21_phishing_shield"))
+                .setChecked(SaragramConfig.isPhishingShieldEnabled()));
+        items.add(UItem.asCheck(ID_V21_DEEP_METADATA, SaragramStrings.get("v21_deep_metadata_clean"))
+                .setChecked(SaragramConfig.isDeepMetadataCleanerEnabled()));
+        int lockMins = SaragramConfig.getAutoLockTimeoutMinutes();
+        items.add(UItem.asButton(ID_V21_AUTO_LOCK_TIMEOUT, SaragramStrings.get("v21_auto_lock_timeout"),
+                lockMins <= 0 ? SaragramStrings.get("proxy_mode_off")
+                        : (SaragramStrings.isPersian() ? (lockMins + " دقیقه") : (lockMins + " min"))));
+        items.add(UItem.asCheck(ID_V21_DESTRUCTIVE_GUARD, SaragramStrings.get("v21_destructive_guard"))
+                .setChecked(SaragramConfig.isDestructiveActionGuardEnabled()));
+        items.add(UItem.asCheck(ID_V21_ANTI_SPAM, SaragramStrings.get("v21_anti_spam_filter"))
+                .setChecked(SaragramConfig.isAntiSpamFilterEnabled()));
+        items.add(UItem.asCheck(ID_V21_SESSION_WATCHDOG, SaragramStrings.get("v21_session_watchdog"))
+                .setChecked(SaragramConfig.isSessionWatchdogEnabled()));
+        items.add(UItem.asButton(ID_V21_SESSION_WATCHDOG_NOW, SaragramStrings.get("v21_session_watchdog_now")));
+        items.add(UItem.asCheck(ID_V21_ENCRYPTED_BACKUP, SaragramStrings.get("v21_encrypted_backup"))
+                .setChecked(SaragramConfig.isEncryptedBackupEnabled()));
+        if (SaragramConfig.isEncryptedBackupEnabled()) {
+            items.add(UItem.asButton(ID_V21_ENCRYPTED_BACKUP_OPEN, SaragramStrings.get("v21_encrypted_backup_open")));
+        }
     }
 
     @Override
@@ -247,7 +308,7 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
                             .setMessage(SaragramStrings.get("clear_antidelete_confirm"))
                             .setPositiveButton(SaragramStrings.get("clear"), (d, w) -> {
                                 SaragramAntiDeleteManager.clearAll();
-                                BulletinFactory.of(this).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("clear_antidelete_done")).show();
+                                SaragramUi.showBulletinSafe(this, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("clear_antidelete_done"));
                             })
                             .setNegativeButton(SaragramStrings.get("cancel"), null)
                             .show();
@@ -261,7 +322,7 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
                 break;
             case ID_SET_CHAT_LOCK_PIN:
                 SaragramChatLockManager.promptCreatePin(getParentActivity(), this, () -> {
-                    BulletinFactory.of(this).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_pin_saved")).show();
+                    SaragramUi.showBulletinSafe(this, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("chat_lock_pin_saved"));
                     if (listView != null && listView.adapter != null) {
                         listView.adapter.update(true);
                     }
@@ -285,7 +346,7 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
                 if (getParentActivity() instanceof org.telegram.ui.LaunchActivity) {
                     ((org.telegram.ui.LaunchActivity) getParentActivity()).applySaragramScreenSecurity();
                 }
-                BulletinFactory.of(this).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("screen_security_applied")).show();
+                SaragramUi.showBulletinSafe(this, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("screen_security_applied"));
                 break;
             case ID_CONTACT_TRACKER:
                 SaragramConfig.setContactChangeTrackerEnabled(!SaragramConfig.isContactChangeTrackerEnabled());
@@ -310,7 +371,7 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
                 break;
             case ID_CLEAR_SEARCH_HISTORY:
                 DialogsSearchAdapter.clearRecentSearch(currentAccount);
-                BulletinFactory.of(this).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("search_history_cleared")).show();
+                SaragramUi.showBulletinSafe(this, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("search_history_cleared"));
                 SaragramAccessibility.announce(SaragramStrings.get("search_history_cleared"));
                 return;
             case ID_HIDE_PROXY_SPONSOR:
@@ -365,10 +426,103 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
                 SaragramConfig.setPrivacyAnonymizeMode(!SaragramConfig.isPrivacyAnonymizeMode());
                 getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
                 break;
+            case ID_V21_CAMOUFLAGE:
+                SaragramPrivacyProTools.showCamouflageDialog(getParentActivity(), this);
+                return;
+            case ID_V21_INTRUDER_LOG:
+                SaragramConfig.setIntruderLogEnabled(!SaragramConfig.isIntruderLogEnabled());
+                break;
+            case ID_V21_INTRUDER_SELFIE: {
+                boolean next = !SaragramConfig.isIntruderSelfieEnabled();
+                if (next && getParentActivity() != null && !SaragramIntruderCamera.hasCameraPermission(getParentActivity())) {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                        getParentActivity().requestPermissions(new String[]{android.Manifest.permission.CAMERA}, 9432);
+                    }
+                }
+                SaragramConfig.setIntruderSelfieEnabled(next);
+                break;
+            }
+            case ID_V21_INTRUDER_THRESHOLD:
+                showIntruderThresholdDialog();
+                return;
+            case ID_V21_INTRUDER_LOG_VIEW:
+                SaragramPrivacyProTools.showIntruderLogDialog(getParentActivity(), this);
+                return;
+            case ID_V21_PER_CHAT_GHOST:
+                SaragramConfig.setPerChatGhostEnabled(!SaragramConfig.isPerChatGhostEnabled());
+                break;
+            case ID_V21_PER_CHAT_GHOST_SCOPE:
+                SaragramPrivacyProTools.showPerChatGhostScopeDialog(getParentActivity(), this);
+                return;
+            case ID_V21_PHISHING_SHIELD:
+                SaragramConfig.setPhishingShieldEnabled(!SaragramConfig.isPhishingShieldEnabled());
+                break;
+            case ID_V21_DEEP_METADATA:
+                SaragramConfig.setDeepMetadataCleanerEnabled(!SaragramConfig.isDeepMetadataCleanerEnabled());
+                break;
+            case ID_V21_AUTO_LOCK_TIMEOUT:
+                showAutoLockTimeoutDialog();
+                return;
+            case ID_V21_DESTRUCTIVE_GUARD:
+                SaragramConfig.setDestructiveActionGuardEnabled(!SaragramConfig.isDestructiveActionGuardEnabled());
+                break;
+            case ID_V21_ANTI_SPAM:
+                SaragramConfig.setAntiSpamFilterEnabled(!SaragramConfig.isAntiSpamFilterEnabled());
+                break;
+            case ID_V21_SESSION_WATCHDOG:
+                SaragramConfig.setSessionWatchdogEnabled(!SaragramConfig.isSessionWatchdogEnabled());
+                break;
+            case ID_V21_SESSION_WATCHDOG_NOW:
+                SaragramPrivacyProTools.checkActiveSessions(getParentActivity(), this, currentAccount, true);
+                return;
+            case ID_V21_ENCRYPTED_BACKUP:
+                SaragramConfig.setEncryptedBackupEnabled(!SaragramConfig.isEncryptedBackupEnabled());
+                break;
+            case ID_V21_ENCRYPTED_BACKUP_OPEN:
+                SaragramPrivacyProTools.showEncryptedBackupDialog(getParentActivity(), this);
+                return;
             default:
                 return;
         }
         listView.adapter.update(true);
+    }
+
+    private void showIntruderThresholdDialog() {
+        if (!SaragramUi.isActivityUsable(getParentActivity())) return;
+        boolean fa = SaragramStrings.isPersian();
+        CharSequence[] labels = new CharSequence[5];
+        for (int i = 0; i < 5; i++) {
+            int n = i + 1;
+            labels[i] = fa ? (SaragramStrings.toPersianDigits(String.valueOf(n)) + " بار رمز اشتباه") : (n + " failed PIN attempt(s)");
+        }
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        b.setTitle(SaragramStrings.get("v21_intruder_threshold"));
+        b.setItems(labels, (d, which) -> {
+            SaragramConfig.setIntruderAttemptThreshold(which + 1);
+            if (listView != null && listView.adapter != null) listView.adapter.update(true);
+        });
+        SaragramUi.showDialogSafe(getParentActivity(), this, b);
+    }
+
+    private void showAutoLockTimeoutDialog() {
+        if (!SaragramUi.isActivityUsable(getParentActivity())) return;
+        boolean fa = SaragramStrings.isPersian();
+        int[] mins = {0, 1, 3, 5, 10, 15};
+        CharSequence[] labels = {
+                SaragramStrings.get("proxy_mode_off"),
+                fa ? "۱ دقیقه" : "1 minute",
+                fa ? "۳ دقیقه" : "3 minutes",
+                fa ? "۵ دقیقه" : "5 minutes",
+                fa ? "۱۰ دقیقه" : "10 minutes",
+                fa ? "۱۵ دقیقه" : "15 minutes"
+        };
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity());
+        b.setTitle(SaragramStrings.get("v21_auto_lock_timeout"));
+        b.setItems(labels, (d, which) -> {
+            SaragramConfig.setAutoLockTimeoutMinutes(mins[which]);
+            if (listView != null && listView.adapter != null) listView.adapter.update(true);
+        });
+        SaragramUi.showDialogSafe(getParentActivity(), this, b);
     }
 
     private void showDndHoursDialog() {

@@ -160,7 +160,7 @@ android {
 
         buildConfigField "int", "SARAGRAM_APP_ID", (System.getenv("TELEGRAM_APP_ID") ?: "0")
         buildConfigField "String", "SARAGRAM_APP_HASH", "\"" + (System.getenv("TELEGRAM_APP_HASH") ?: "") + "\""
-        buildConfigField "String", "SARAGRAM_VERSION", "\"2.0.1\""
+        buildConfigField "String", "SARAGRAM_VERSION", "\"2.1.0\""
 
         if (project.hasProperty("saragramAbi")) {
             ndk {

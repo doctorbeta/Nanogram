@@ -25,7 +25,7 @@ public final class SaragramFormatHelper {
         EditTextCaption edit = enterView.getEditField();
         if (edit == null || edit.getText() == null || edit.getText().length() == 0) {
             if (fragment != null) {
-                BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("text_tools_empty")).show();
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("text_tools_empty"));
             }
             return;
         }
@@ -96,7 +96,7 @@ public final class SaragramFormatHelper {
                     break;
             }
             if (fragment != null) {
-                BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("fmt_applied")).show();
+                SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("fmt_applied"));
             }
             SaragramAccessibility.announce(SaragramStrings.get("fmt_applied"));
         } catch (Throwable ignore) {

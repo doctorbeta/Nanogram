@@ -12877,7 +12877,47 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markDialogAsRead(long dialogId, int maxPositiveId, int maxNegativeId, int maxDate, boolean popup, long threadId, int countDiff, boolean readNow, int scheduledCount) {
-        if (org.telegram.saragram.SaragramConfig.isGhostDontRead() && !org.telegram.saragram.SaragramGhostManager.isExplicitReadAllowed()) {
+        if (org.telegram.saragram.SaragramGhostManager.shouldBlockReadForDialog(currentAccount, dialogId)) {
+            // Ghost Mode local-only read: never send readHistory or queue pending_read to Telegram servers,
+            // while clearing the user's own local unread badge and notification until a newer message arrives.
+            if (threadId == 0 && !DialogObject.isEncryptedDialog(dialogId) && maxPositiveId != 0) {
+                if (maxPositiveId > 0 && maxPositiveId != Integer.MAX_VALUE) {
+                    org.telegram.saragram.SaragramGhostManager.recordLocalRead(currentAccount, dialogId, maxPositiveId);
+                }
+                AndroidUtilities.runOnUIThread(() -> {
+                    TLRPC.Dialog dialog = dialogs_dict.get(dialogId);
+                    if (dialog != null) {
+                        if (dialog.top_message > 0 && (maxPositiveId == Integer.MAX_VALUE || maxPositiveId >= dialog.top_message)) {
+                            org.telegram.saragram.SaragramGhostManager.recordLocalRead(currentAccount, dialogId, dialog.top_message);
+                        }
+                        int prevCount = dialog.unread_count;
+                        if (countDiff == 0 || maxPositiveId >= dialog.top_message) {
+                            dialog.unread_count = 0;
+                        } else {
+                            dialog.unread_count = Math.max(dialog.unread_count - countDiff, 0);
+                            if (maxPositiveId != Integer.MIN_VALUE && dialog.unread_count > dialog.top_message - maxPositiveId) {
+                                dialog.unread_count = Math.max(0, dialog.top_message - maxPositiveId);
+                            }
+                        }
+                        boolean wasUnread;
+                        if (wasUnread = dialog.unread_mark) {
+                            dialog.unread_mark = false;
+                        }
+                        if ((prevCount != 0 || wasUnread) && dialog.unread_count == 0) {
+                            if (!isDialogMuted(dialogId, 0) && unreadUnmutedDialogs > 0) {
+                                unreadUnmutedDialogs--;
+                            }
+                        }
+                        getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_READ_DIALOG_MESSAGE);
+                    }
+                    if (!popup) {
+                        getNotificationsController().processReadMessages(null, dialogId, 0, maxPositiveId, false);
+                        LongSparseIntArray dialogsToUpdate = new LongSparseIntArray(1);
+                        dialogsToUpdate.put(dialogId, 0);
+                        getNotificationsController().processDialogsUpdateRead(dialogsToUpdate);
+                    }
+                });
+            }
             return;
         }
         boolean createReadTask;

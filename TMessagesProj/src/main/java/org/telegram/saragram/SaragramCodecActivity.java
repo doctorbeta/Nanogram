@@ -113,6 +113,7 @@ public class SaragramCodecActivity extends BaseFragment {
 
     private EditText makeEdit(Context ctx, String hint, int minLines) {
         EditText e = new EditText(ctx);
+        SaragramUi.styleEditText(e, null);
         e.setHint(hint);
         e.setMinLines(minLines);
         e.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
@@ -143,7 +144,7 @@ public class SaragramCodecActivity extends BaseFragment {
     private void runOp(Op op) {
         String src = inputEdit.getText() != null ? inputEdit.getText().toString() : "";
         if (TextUtils.isEmpty(src)) {
-            BulletinFactory.of(this).createErrorBulletin(SaragramStrings.get("codec_input_empty")).show();
+            SaragramUi.showErrorBulletinSafe(this, SaragramStrings.get("codec_input_empty"));
             return;
         }
         try {
@@ -151,7 +152,7 @@ public class SaragramCodecActivity extends BaseFragment {
             outputEdit.setText(out);
             SaragramAccessibility.announce(out);
         } catch (Throwable e) {
-            BulletinFactory.of(this).createErrorBulletin(SaragramStrings.get("codec_failed")).show();
+            SaragramUi.showErrorBulletinSafe(this, SaragramStrings.get("codec_failed"));
         }
     }
 
@@ -160,6 +161,6 @@ public class SaragramCodecActivity extends BaseFragment {
         if (TextUtils.isEmpty(res) || getParentActivity() == null) return;
         ClipboardManager cm = (ClipboardManager) getParentActivity().getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("SaragramCodec", res));
-        BulletinFactory.of(this).createSimpleBulletin(R.raw.copy, SaragramStrings.get("profile_id_copied")).show();
+        SaragramUi.showBulletinSafe(this, R.raw.copy, SaragramStrings.get("profile_id_copied"));
     }
 }

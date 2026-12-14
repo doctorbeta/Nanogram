@@ -25,6 +25,16 @@ public final class SaragramLinkConfirmHelper {
             return false;
         }
         String fullUrl = uri.toString();
+        String phishingWarning = SaragramPrivacyProTools.inspectSuspiciousPhishingUrl(fullUrl);
+        if (!TextUtils.isEmpty(phishingWarning)) {
+            AlertDialog.Builder phish = new AlertDialog.Builder(act);
+            phish.setTitle(SaragramStrings.isPersian() ? "سپر ضد فیشینگ ساراگرام" : "Saragram Phishing Shield");
+            phish.setMessage(phishingWarning + "\n\n" + fullUrl);
+            phish.setPositiveButton(SaragramStrings.isPersian() ? "باز کردن با مسئولیت خودم" : "Open Anyway", (d, w) -> onProceed.run());
+            phish.setNegativeButton(SaragramStrings.get("cancel"), null);
+            SaragramUi.showDialogSafe(act, null, phish);
+            return true;
+        }
         if (SaragramSecurityExtras.isShortenedUrl(fullUrl)) {
             SaragramSecurityExtras.expandAndConfirmUrl(act, null, fullUrl, onProceed);
             return true;

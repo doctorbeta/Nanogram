@@ -369,23 +369,30 @@ public final class SaragramPanelClient {
     }
 
     public static void showBugReportDialog(Activity activity, BaseFragment fragment) {
-        if (activity == null) return;
+        if (!SaragramUi.isActivityUsable(activity)) return;
+        boolean fa = SaragramStrings.isPersian();
         LinearLayout box = new LinearLayout(activity);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = AndroidUtilities.dp(20);
         box.setPadding(pad, AndroidUtilities.dp(8), pad, AndroidUtilities.dp(8));
 
-        EditText msgInput = new EditText(activity);
-        msgInput.setHint(SaragramStrings.get("bug_report_hint"));
-        msgInput.setMinLines(3);
-        msgInput.setMaxLines(6);
-        msgInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        box.addView(msgInput);
+        EditText msgInput = SaragramUi.addLabeledInput(
+                box,
+                activity,
+                fa ? "شرح مشکل یا پیشنهاد:" : "Bug report or feedback:",
+                SaragramStrings.get("bug_report_hint"),
+                InputType.TYPE_CLASS_TEXT,
+                true
+        );
 
-        EditText contactInput = new EditText(activity);
-        contactInput.setHint(SaragramStrings.get("bug_report_contact_hint"));
-        contactInput.setSingleLine(true);
-        box.addView(contactInput);
+        EditText contactInput = SaragramUi.addLabeledInput(
+                box,
+                activity,
+                fa ? "راه ارتباطی (اختیاری):" : "Contact (optional):",
+                SaragramStrings.get("bug_report_contact_hint"),
+                InputType.TYPE_CLASS_TEXT,
+                false
+        );
 
         AlertDialog.Builder b = new AlertDialog.Builder(activity);
         b.setTitle(SaragramStrings.get("bug_report_title"));
@@ -394,40 +401,138 @@ public final class SaragramPanelClient {
             String text = msgInput.getText() != null ? msgInput.getText().toString().trim() : "";
             String contact = contactInput.getText() != null ? contactInput.getText().toString().trim() : "";
             if (text.length() < 4) {
-                if (fragment != null) {
-                    BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("bug_report_short")).show();
-                }
+                SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("bug_report_short"));
                 return;
             }
             Utilities.globalQueue.postRunnable(() -> {
                 boolean ok = false;
+                int reportId = 0;
                 try {
                     JSONObject body = new JSONObject();
                     body.put("category", "feedback");
                     body.put("message", text);
                     body.put("contact", contact);
+                    body.put("client_uid", getOrCreateClientUid());
                     body.put("app_version", BuildConfig.SARAGRAM_VERSION);
                     body.put("android_ver", Build.VERSION.RELEASE != null ? Build.VERSION.RELEASE : "");
                     body.put("device_model", Build.MODEL != null ? Build.MODEL : "");
                     String resp = httpPostJson(PANEL_BASE_URL + "/api/v1/report", body.toString(), 10000);
-                    ok = !TextUtils.isEmpty(resp) && new JSONObject(resp).optBoolean("ok", false);
+                    if (!TextUtils.isEmpty(resp)) {
+                        JSONObject j = new JSONObject(resp);
+                        ok = j.optBoolean("ok", false);
+                        reportId = j.optInt("id", 0);
+                    }
                 } catch (Throwable ignore) {
                 }
+                if (ok) {
+                    recordLocalTicket(reportId, text);
+                }
                 final boolean sent = ok;
-                AndroidUtilities.runOnUIThread(() -> {
-                    if (fragment != null) {
-                        if (sent) {
-                            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check, SaragramStrings.get("bug_report_sent")).show();
-                        } else {
-                            BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("bug_report_failed")).show();
-                        }
-                    }
-                });
+                if (sent) {
+                    SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, SaragramStrings.get("bug_report_sent"));
+                } else {
+                    SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("bug_report_failed"));
+                }
             });
         });
         b.setNegativeButton(SaragramStrings.get("cancel"), null);
-        if (fragment != null) fragment.showDialog(b.create());
-        else b.show();
+        SaragramUi.showDialogSafe(activity, fragment, b);
+    }
+
+    public static String getOrCreateClientUid() {
+        SharedPreferences p = getPrefs();
+        if (p == null) return "anon";
+        String uid = p.getString("client_uid", "");
+        if (TextUtils.isEmpty(uid)) {
+            uid = "sg_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+            p.edit().putString("client_uid", uid).apply();
+        }
+        return uid;
+    }
+
+    private static void recordLocalTicket(int id, String text) {
+        SharedPreferences p = getPrefs();
+        if (p == null) return;
+        try {
+            JSONArray arr = new JSONArray(p.getString("my_tickets_json", "[]"));
+            JSONObject o = new JSONObject();
+            o.put("id", id);
+            o.put("message", text);
+            o.put("ts", System.currentTimeMillis());
+            o.put("status", "open");
+            o.put("reply", "");
+            JSONArray next = new JSONArray();
+            next.put(o);
+            for (int i = 0; i < arr.length() && i < 29; i++) {
+                next.put(arr.get(i));
+            }
+            p.edit().putString("my_tickets_json", next.toString()).apply();
+        } catch (Throwable ignore) {
+        }
+    }
+
+    /**
+     * Feature #50: In-app Bug Report Tracker showing submitted tickets and live admin replies from sgpanel.
+     */
+    public static void showMyBugReportsDialog(Activity activity, BaseFragment fragment) {
+        if (!SaragramUi.isActivityUsable(activity)) return;
+        boolean fa = SaragramStrings.isPersian();
+        SaragramUi.showBulletinSafe(fragment, R.raw.info, fa ? "در حال بررسی وضعیت گزارش‌های ارسالی..." : "Checking your submitted reports...");
+        Utilities.globalQueue.postRunnable(() -> {
+            StringBuilder sb = new StringBuilder();
+            try {
+                String uid = getOrCreateClientUid();
+                String resp = httpGet(PANEL_BASE_URL + "/api/v1/reports/mine?client_uid=" + android.net.Uri.encode(uid), 10000);
+                JSONArray remote = null;
+                if (!TextUtils.isEmpty(resp)) {
+                    JSONObject j = new JSONObject(resp);
+                    if (j.optBoolean("ok", false)) {
+                        remote = j.optJSONArray("reports");
+                    }
+                }
+                if (remote != null && remote.length() > 0) {
+                    for (int i = 0; i < remote.length(); i++) {
+                        JSONObject r = remote.optJSONObject(i);
+                        if (r == null) continue;
+                        int id = r.optInt("id", 0);
+                        String st = r.optString("status", "open");
+                        String msg = r.optString("message", "");
+                        String reply = r.optString("admin_reply", "");
+                        String stLabel = "resolved".equalsIgnoreCase(st)
+                                ? (fa ? "پاسخ داده شده / بسته" : "Resolved")
+                                : (fa ? "در حال بررسی" : "Open");
+                        sb.append(fa ? "گزارش #" : "Ticket #").append(id).append(" (").append(stLabel).append(")\n");
+                        sb.append(msg).append("\n");
+                        if (!TextUtils.isEmpty(reply)) {
+                            sb.append(fa ? "پاسخ ادمین: " : "Admin reply: ").append(reply).append("\n");
+                        }
+                        sb.append("\n");
+                    }
+                } else {
+                    SharedPreferences p = getPrefs();
+                    JSONArray local = p != null ? new JSONArray(p.getString("my_tickets_json", "[]")) : new JSONArray();
+                    for (int i = 0; i < local.length(); i++) {
+                        JSONObject r = local.optJSONObject(i);
+                        if (r == null) continue;
+                        sb.append(fa ? "گزارش #" : "Ticket #").append(r.optInt("id", i + 1)).append("\n");
+                        sb.append(r.optString("message", "")).append("\n\n");
+                    }
+                }
+            } catch (Throwable ignore) {
+            }
+            final String reportText = sb.length() > 0
+                    ? sb.toString().trim()
+                    : (fa ? "هنوز هیچ گزارشی از این دستگاه ثبت نشده است." : "No bug reports submitted from this device yet.");
+            AndroidUtilities.runOnUIThread(() -> {
+                if (!SaragramUi.isActivityUsable(activity)) return;
+                AlertDialog.Builder b = new AlertDialog.Builder(activity);
+                b.setTitle(fa ? "پیگیری گزارش‌های ارسالی من" : "My Bug Reports");
+                b.setMessage(reportText);
+                b.setPositiveButton(SaragramStrings.get("ok"), null);
+                b.setNeutralButton(fa ? "ارسال گزارش جدید" : "New Report", (d, w) -> showBugReportDialog(activity, fragment));
+                SaragramUi.showDialogSafe(activity, fragment, b);
+            });
+        });
     }
 
     public static void showCloudLangPacksDialog(Activity activity, BaseFragment fragment, Runnable onApplied) {
@@ -435,7 +540,7 @@ public final class SaragramPanelClient {
         List<CloudAsset> packs = getCloudAssets("lang_pack");
         if (packs.isEmpty()) {
             if (fragment != null) {
-                BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info, SaragramStrings.get("cloud_lang_empty")).show();
+                SaragramUi.showBulletinSafe(fragment, R.raw.info, SaragramStrings.get("cloud_lang_empty"));
             }
             return;
         }
@@ -462,10 +567,10 @@ public final class SaragramPanelClient {
                     if (applied) {
                         if (onApplied != null) onApplied.run();
                         if (fragment != null) {
-                            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check, SaragramStrings.get("custom_lang_imported")).show();
+                            SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, SaragramStrings.get("custom_lang_imported"));
                         }
                     } else if (fragment != null) {
-                        BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("custom_lang_import_failed")).show();
+                        SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("custom_lang_import_failed"));
                     }
                 });
             });
@@ -480,7 +585,7 @@ public final class SaragramPanelClient {
         List<CloudAsset> fonts = getCloudAssets("font");
         if (fonts.isEmpty()) {
             if (fragment != null) {
-                BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info, SaragramStrings.get("cloud_fonts_empty")).show();
+                SaragramUi.showBulletinSafe(fragment, R.raw.info, SaragramStrings.get("cloud_fonts_empty"));
             }
             return;
         }
@@ -512,10 +617,10 @@ public final class SaragramPanelClient {
                     if (applied) {
                         if (onApplied != null) onApplied.run();
                         if (fragment != null) {
-                            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check, SaragramStrings.get("font_imported_ok")).show();
+                            SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, SaragramStrings.get("font_imported_ok"));
                         }
                     } else if (fragment != null) {
-                        BulletinFactory.of(fragment).createErrorBulletin(SaragramStrings.get("font_import_failed")).show();
+                        SaragramUi.showErrorBulletinSafe(fragment, SaragramStrings.get("font_import_failed"));
                     }
                 });
             });

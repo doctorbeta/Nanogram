@@ -42,6 +42,8 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
     private static final int ID_ENABLE = 10;
     private static final int ID_ADD_WORD_RULE = 11;
     private static final int ID_FUN_PRESET = 12;
+    private static final int ID_MEOWI_PRESET = 17;
+    private static final int ID_JUJU_PRESET = 18;
     private static final int ID_CLOUD_PACKS = 13;
     private static final int ID_EXPORT = 14;
     private static final int ID_IMPORT = 15;
@@ -111,6 +113,12 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
         }
     }
 
+    private void notifyLanguageChanged() {
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface);
+        getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
+        getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+    }
+
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         Map<String, String> overrides = SaragramCustomLanguageManager.getKeyOverrides();
@@ -134,6 +142,8 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
         items.add(UItem.asCheck(ID_ENABLE, SaragramStrings.get("custom_lang_enable"))
                 .setChecked(SaragramCustomLanguageManager.isEnabled()));
         items.add(UItem.asButton(ID_ADD_WORD_RULE, SaragramStrings.get("custom_lang_add_word")));
+        items.add(UItem.asButton(ID_MEOWI_PRESET, SaragramStrings.isPersian() ? "اعمال پک کامل «میویی (پیشی)»" : "Apply Complete Meowi (Cat) Pack"));
+        items.add(UItem.asButton(ID_JUJU_PRESET, SaragramStrings.isPersian() ? "اعمال پک کامل «جوجو»" : "Apply Complete Juju (Chick) Pack"));
         items.add(UItem.asButton(ID_FUN_PRESET, SaragramStrings.get("custom_lang_fun_preset")));
         items.add(UItem.asShadow(SaragramStrings.get("custom_lang_brand_lock_info")));
 
@@ -174,7 +184,7 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
     protected void onClick(UItem item, View view, int position, float x, float y) {
         if (item.id == ID_ENABLE) {
             SaragramCustomLanguageManager.setEnabled(!SaragramCustomLanguageManager.isEnabled());
-            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+            notifyLanguageChanged();
             refresh();
             return;
         }
@@ -182,10 +192,24 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
             showAddWordRuleDialog();
             return;
         }
+        if (item.id == ID_MEOWI_PRESET) {
+            SaragramCustomLanguageManager.applyMeowiPreset();
+            notifyLanguageChanged();
+            SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("custom_lang_applied"));
+            refresh();
+            return;
+        }
+        if (item.id == ID_JUJU_PRESET) {
+            SaragramCustomLanguageManager.applyJujuPreset();
+            notifyLanguageChanged();
+            SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("custom_lang_applied"));
+            refresh();
+            return;
+        }
         if (item.id == ID_FUN_PRESET) {
             SaragramCustomLanguageManager.applyFunPersianPreset();
-            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
-            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, SaragramStrings.get("custom_lang_applied")).show();
+            notifyLanguageChanged();
+            SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("custom_lang_applied"));
             refresh();
             return;
         }
@@ -220,7 +244,7 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
         if (item.id == ID_RESET) {
             SaragramCustomLanguageManager.resetAll();
             getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
-            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, SaragramStrings.get("custom_lang_reset_done")).show();
+            SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("custom_lang_reset_done"));
             refresh();
             return;
         }
@@ -345,7 +369,7 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
             String f = findInput.getText() != null ? findInput.getText().toString().trim() : "";
             String r = repInput.getText() != null ? repInput.getText().toString().trim() : "";
             if (SaragramCustomLanguageManager.isProtectedBrandTerm(f)) {
-                BulletinFactory.of(this).createErrorBulletin(SaragramStrings.get("custom_lang_brand_protected")).show();
+                SaragramUi.showErrorBulletinSafe(this, SaragramStrings.get("custom_lang_brand_protected"));
                 return;
             }
             if (SaragramCustomLanguageManager.addWordRule(f, r)) {
@@ -366,15 +390,15 @@ public class SaragramCustomLanguageActivity extends UniversalFragment {
         Uri uri = data.getData();
         if (requestCode == REQ_EXPORT_LANG) {
             boolean ok = SaragramCustomLanguageManager.exportToUri(getParentActivity(), uri);
-            if (ok) BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, SaragramStrings.get("custom_lang_exported")).show();
+            if (ok) SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("custom_lang_exported"));
         } else if (requestCode == REQ_IMPORT_LANG) {
             boolean ok = SaragramCustomLanguageManager.importFromUri(getParentActivity(), uri);
             if (ok) {
                 getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, SaragramStrings.get("custom_lang_imported")).show();
+                SaragramUi.showBulletinSafe(this, R.raw.contact_check, SaragramStrings.get("custom_lang_imported"));
                 refresh();
             } else {
-                BulletinFactory.of(this).createErrorBulletin(SaragramStrings.get("custom_lang_import_failed")).show();
+                SaragramUi.showErrorBulletinSafe(this, SaragramStrings.get("custom_lang_import_failed"));
             }
         }
     }

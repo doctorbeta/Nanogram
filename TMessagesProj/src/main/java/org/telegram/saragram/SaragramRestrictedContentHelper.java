@@ -201,7 +201,7 @@ public final class SaragramRestrictedContentHelper {
             AndroidUtilities.runOnUIThread(() -> {
                 Context ctx = ApplicationLoader.applicationContext;
                 if (ctx != null) {
-                    Toast.makeText(ctx, notice, Toast.LENGTH_LONG).show();
+                    SaragramUi.showToastSafe(ctx, notice, android.widget.Toast.LENGTH_LONG);
                 }
                 SaragramAccessibility.announce(notice);
             });

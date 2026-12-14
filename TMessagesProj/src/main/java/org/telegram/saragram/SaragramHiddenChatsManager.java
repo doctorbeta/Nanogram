@@ -92,17 +92,17 @@ public final class SaragramHiddenChatsManager {
         }
         if (isHidden(dialogId)) {
             setHidden(dialogId, false);
-            BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("hidden_chat_unhidden_done")).show();
+            SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("hidden_chat_unhidden_done"));
             return;
         }
         if (!SaragramChatLockManager.hasPin()) {
             SaragramChatLockManager.promptCreatePin(fragment.getParentActivity(), fragment, () -> {
                 setHidden(dialogId, true);
-                BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("hidden_chat_hidden_done")).show();
+                SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("hidden_chat_hidden_done"));
             });
         } else {
             setHidden(dialogId, true);
-            BulletinFactory.of(fragment).createSimpleBulletin(org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("hidden_chat_hidden_done")).show();
+            SaragramUi.showBulletinSafe(fragment, org.telegram.messenger.R.raw.contact_check, SaragramStrings.get("hidden_chat_hidden_done"));
         }
     }
 

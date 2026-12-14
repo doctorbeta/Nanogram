@@ -50,6 +50,17 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
     private static final int ID_AUTO_READ_INCOMING = 13;
     private static final int ID_SMART_CHAT_STATUS = 14;
 
+    private static final int ID_V21_CLEAN_MIC_GUARD = 621;
+    private static final int ID_V21_UNREAD_CATCHUP = 622;
+    private static final int ID_V21_CONCISE_MEDIA_META = 623;
+    private static final int ID_V21_QUICK_ELEMENT_JUMP = 624;
+    private static final int ID_V21_PERSIAN_DICTATION = 625;
+    private static final int ID_V21_BOT_KBD_A11Y = 626;
+    private static final int ID_V21_PER_CHAT_TTS = 627;
+    private static final int ID_V21_TRANSFER_ANNOUNCER = 628;
+    private static final int ID_V21_SMART_HAPTICS = 629;
+    private static final int ID_V21_CLEAN_SR_CHAT = 630;
+
     @Override
     protected boolean useSimpleActionBar() {
         return true;
@@ -156,6 +167,28 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(ID_HIDE_CHAT_APPEARANCE, SaragramStrings.get("hide_chat_appearance"))
                 .setChecked(SaragramConfig.isHideChatAppearance()));
         items.add(UItem.asShadow(SaragramStrings.get("hide_chat_appearance_info")));
+
+        items.add(UItem.asHeader(SaragramStrings.get("sec_v21_pro")));
+        items.add(UItem.asCheck(ID_V21_CLEAN_MIC_GUARD, SaragramStrings.get("v21_clean_mic_guard"))
+                .setChecked(SaragramConfig.isCleanMicRecordingGuard()));
+        items.add(UItem.asCheck(ID_V21_UNREAD_CATCHUP, SaragramStrings.get("v21_unread_catchup"))
+                .setChecked(SaragramConfig.isUnreadAudioCatchUpEnabled()));
+        items.add(UItem.asCheck(ID_V21_CONCISE_MEDIA_META, SaragramStrings.get("v21_concise_media_meta"))
+                .setChecked(SaragramConfig.isConciseMediaMetaEnabled()));
+        items.add(UItem.asCheck(ID_V21_QUICK_ELEMENT_JUMP, SaragramStrings.get("v21_quick_element_jump"))
+                .setChecked(SaragramConfig.isQuickElementJumpEnabled()));
+        items.add(UItem.asCheck(ID_V21_PERSIAN_DICTATION, SaragramStrings.get("v21_persian_dictation"))
+                .setChecked(SaragramConfig.isPersianDictationCommandsEnabled()));
+        items.add(UItem.asCheck(ID_V21_BOT_KBD_A11Y, SaragramStrings.get("v21_bot_kbd_a11y"))
+                .setChecked(SaragramConfig.isBotKeyboardA11yEnabled()));
+        items.add(UItem.asCheck(ID_V21_PER_CHAT_TTS, SaragramStrings.get("v21_per_chat_tts"))
+                .setChecked(SaragramConfig.isPerChatTtsProfileEnabled()));
+        items.add(UItem.asCheck(ID_V21_TRANSFER_ANNOUNCER, SaragramStrings.get("v21_transfer_announcer"))
+                .setChecked(SaragramConfig.isAccessibleTransferAnnouncerEnabled()));
+        items.add(UItem.asCheck(ID_V21_SMART_HAPTICS, SaragramStrings.get("v21_smart_haptics"))
+                .setChecked(SaragramConfig.isSmartHapticPatternsEnabled()));
+        items.add(UItem.asCheck(ID_V21_CLEAN_SR_CHAT, SaragramStrings.get("v21_clean_sr_chat"))
+                .setChecked(SaragramConfig.isCleanScreenReaderChatEnabled()));
         items.add(UItem.asShadow(SaragramStrings.get("sec_accessibility_info")));
     }
 
@@ -287,6 +320,39 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
             case ID_HIDE_CHAT_APPEARANCE:
                 SaragramConfig.setHideChatAppearance(!SaragramConfig.isHideChatAppearance());
                 getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                break;
+            case ID_V21_CLEAN_MIC_GUARD:
+                SaragramConfig.setCleanMicRecordingGuard(!SaragramConfig.isCleanMicRecordingGuard());
+                break;
+            case ID_V21_UNREAD_CATCHUP:
+                SaragramConfig.setUnreadAudioCatchUpEnabled(!SaragramConfig.isUnreadAudioCatchUpEnabled());
+                break;
+            case ID_V21_CONCISE_MEDIA_META:
+                SaragramConfig.setConciseMediaMetaEnabled(!SaragramConfig.isConciseMediaMetaEnabled());
+                SaragramConfig.bumpAccessibilityVersion();
+                break;
+            case ID_V21_QUICK_ELEMENT_JUMP:
+                SaragramConfig.setQuickElementJumpEnabled(!SaragramConfig.isQuickElementJumpEnabled());
+                break;
+            case ID_V21_PERSIAN_DICTATION:
+                SaragramConfig.setPersianDictationCommandsEnabled(!SaragramConfig.isPersianDictationCommandsEnabled());
+                break;
+            case ID_V21_BOT_KBD_A11Y:
+                SaragramConfig.setBotKeyboardA11yEnabled(!SaragramConfig.isBotKeyboardA11yEnabled());
+                SaragramConfig.bumpAccessibilityVersion();
+                break;
+            case ID_V21_PER_CHAT_TTS:
+                SaragramConfig.setPerChatTtsProfileEnabled(!SaragramConfig.isPerChatTtsProfileEnabled());
+                break;
+            case ID_V21_TRANSFER_ANNOUNCER:
+                SaragramConfig.setAccessibleTransferAnnouncerEnabled(!SaragramConfig.isAccessibleTransferAnnouncerEnabled());
+                break;
+            case ID_V21_SMART_HAPTICS:
+                SaragramConfig.setSmartHapticPatternsEnabled(!SaragramConfig.isSmartHapticPatternsEnabled());
+                break;
+            case ID_V21_CLEAN_SR_CHAT:
+                SaragramConfig.setCleanScreenReaderChatEnabled(!SaragramConfig.isCleanScreenReaderChatEnabled());
+                SaragramConfig.bumpAccessibilityVersion();
                 break;
             default:
                 return;

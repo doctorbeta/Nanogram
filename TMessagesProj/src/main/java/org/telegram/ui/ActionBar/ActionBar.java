@@ -721,6 +721,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
     }
 
     public void setTitle(CharSequence value, Drawable rightDrawable) {
+        value = org.telegram.saragram.SaragramBranding.rebrandHeader(value);
         if (value != null && titleTextView[0] == null) {
             createTitleTextView(0);
         }

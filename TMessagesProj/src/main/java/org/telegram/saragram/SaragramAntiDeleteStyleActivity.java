@@ -288,6 +288,7 @@ public class SaragramAntiDeleteStyleActivity extends UniversalFragment {
         int current = forBubble ? SaragramConfig.getAntiDeleteBubbleTintColor() : SaragramConfig.getAntiDeleteTagColor();
         FrameLayout container = new FrameLayout(context);
         EditText input = new EditText(context);
+        SaragramUi.styleEditText(input, null);
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setHint("#E53935");
@@ -316,7 +317,7 @@ public class SaragramAntiDeleteStyleActivity extends UniversalFragment {
                 notifyChats();
                 listView.adapter.update(true);
             } catch (Throwable e) {
-                BulletinFactory.of(this).createErrorBulletin(SaragramStrings.get("antidelete_color_hex_invalid")).show();
+                SaragramUi.showErrorBulletinSafe(this, SaragramStrings.get("antidelete_color_hex_invalid"));
             }
         });
         builder.setNegativeButton(SaragramStrings.get("cancel"), null);
@@ -330,6 +331,7 @@ public class SaragramAntiDeleteStyleActivity extends UniversalFragment {
         }
         FrameLayout container = new FrameLayout(context);
         EditText input = new EditText(context);
+        SaragramUi.styleEditText(input, null);
         input.setSingleLine(true);
         input.setHint(SaragramStrings.get("msg_deleted_tag"));
         input.setText(SaragramConfig.getAntiDeleteCustomTag());

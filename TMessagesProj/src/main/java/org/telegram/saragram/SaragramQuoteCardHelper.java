@@ -60,8 +60,7 @@ public final class SaragramQuoteCardHelper {
                     if (out != null && out.exists()) {
                         SaragramMediaSaver.shareFile(context, out, "image/png");
                         if (fragment != null) {
-                            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check,
-                                    SaragramStrings.isPersian() ? "کارت نقل‌قول آماده اشتراک‌گذاری شد." : "Quote card ready to share.").show();
+                            SaragramUi.showBulletinSafe(fragment, R.raw.contact_check, SaragramStrings.isPersian() ? "کارت نقل‌قول آماده اشتراک‌گذاری شد." : "Quote card ready to share.");
                         }
                     }
                 });

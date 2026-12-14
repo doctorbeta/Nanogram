@@ -141,41 +141,40 @@ public final class SaragramChangelogHelper {
     private static List<Entry> buildBuiltInEntries(boolean fa) {
         List<Entry> list = new ArrayList<>();
         if (fa) {
-            list.add(new Entry(true, "ویژگی‌های جدید این نسخه", null));
-            list.add(new Entry(false, "پشتیبانی تا ۱۰ اکانت همزمان رایگان", "بدون نیاز به اشتراک پرمیوم می‌توانید تا ۱۰ حساب کاربری فعال داشته باشید."));
-            list.add(new Entry(false, "خواندن واقعی متن عکس (OCR) و تشخیص محتوای تصویر", "استخراج متن فارسی و انگلیسی از عکس‌ها و تشخیص خودکار محتوای تصاویر بدون متن (قابل فعال‌سازی در بخش دسترس‌پذیری)."));
-            list.add(new Entry(false, "خواندن کامل آخرین پیام در لیست گفتگوها", "گزینه اختیاری در دسترس‌پذیری تا صفحه‌خوان متن کامل آخرین پیام هر گفتگو را بدون برش وسط کلمه بخواند."));
-            list.add(new Entry(false, "ظاهر و پروفایل واقعی در صندوق چت‌های مخفی", "نمایش عکس پروفایل، وضعیت آنلاین، آخرین پیام و تعداد خوانده‌نشده‌ها دقیقاً مشابه لیست اصلی گفتگوها."));
-            list.add(new Entry(false, "نمایش زمان نسبی آخرین بازدید مخاطبین", "انتخاب بین ساعت دقیق، زمان نسبی (مثلاً «۵ دقیقه پیش اینجا بوده») یا نمایش هر دو همزمان در تنظیمات عمومی."));
+            list.add(new Entry(true, "رفع باگ‌ها و پایداری نسخه ۲.۱.۰", null));
+            list.add(new Entry(false, "خوانایی کامل تمام کادرهای متنی در اندروید ۱۶", "کادر ارسال گزارش باگ و تمام پنجره‌های ورودی ساراگرام در هر تم روشن، تاریک و آمولد با کنتراست بالا و کادر مشخص نمایش داده می‌شوند."));
+            list.add(new Entry(false, "رفع کامل مشکل ارسال و پیش‌نمایش گیف‌های محلی", "ارسال گیف از لیست گیف‌های محلی کاملاً اصلاح شد و اکنون تمام گیف‌ها با پیش‌نمایش تصویری واقعی نمایش داده می‌شوند."));
+            list.add(new Entry(false, "رفع صفحه سیاه پخش تمام‌صفحه گیف‌ها", "گیف‌ها در نمایش تمام‌صفحه بلافاصله و بدون نیاز به بستن و باز کردن مجدد پخش می‌شوند."));
+            list.add(new Entry(false, "عملکرد دقیق حالت روح روی شمارنده خوانده‌نشده", "با فعال بودن تیک نخواندن پیام‌ها، هنگام باز کردن گفتگو پیام برای خود شما خوانده می‌شود و شمارنده صفر می‌ماند، اما برای طرف مقابل هیچ تیک خوانده‌شدنی ارسال نمی‌شود."));
+            list.add(new Entry(false, "اعمال ۱۰۰ درصدی کاستوم لنگوج و پک‌های آماده میویی و جوجو", "تغییر وضعیت‌هایی مثل «در حال نوشتن» و تمام متن‌های برنامه کامل اعمال می‌شود و پک‌های آماده میویی (پیشی) و جوجو با یک لمس اضافه شدند."));
+            list.add(new Entry(false, "قفل کامل نام «ساراگرام» و حذف نمایش نام تلگرام", "نام ساراگرام در هدر و سراسر برنامه تثبیت شد تا هیچ‌وقت عبارت تلگرام نمایش داده نشود."));
+            list.add(new Entry(false, "رفع گفتن «بدون برچسب» تاک‌بک هنگام شروع ضبط ویس", "دکمه‌های بی‌برچسب پنل ضبط هنگام نگه داشتن میکروفون سکوت می‌کنند تا ضبط ویس بدون صدای اضافی صفحه‌خوان انجام شود."));
+            list.add(new Entry(false, "انتقال دکمه جستجوی صوتی به داخل کادر جستجو", "هدر اصلی خلوت‌تر شد و جستجو با صدا دقیقاً داخل نوار جستجو قرار گرفت."));
+            list.add(new Entry(false, "رفع کامل نمایش نوار جستجوی تنظیمات و فونت ایران‌نستعلیق", "نوار جستجو بالای صفحه تنظیمات ساراگرام نمایش داده می‌شود و فونت نستعلیق با ایران‌نستعلیق اصیل فارسی و فاصله خطوط دقیق جایگزین شد."));
 
-            list.add(new Entry(true, "رفع اشکال‌ها و بهبودها", null));
-            list.add(new Entry(false, "ذخیره فایل‌ها در پوشه اختصاصی Saragram", "از این پس تمام فایل‌ها، عکس‌ها، ویدیوها و موزیک‌های ذخیره‌شده به جای پوشه تلگرام در Downloads/Saragram ذخیره می‌شوند."));
-            list.add(new Entry(false, "خواندن کامل مقادیر تنظیمات در صفحه‌خوان", "مقادیر طولانی مثل کیفیت و بیت‌ریت ویس برای کاربران نابینا به صورت کامل خوانده می‌شوند بدون اینکه برای کاربران بینا از کادر بیرون بزنند."));
-            list.add(new Entry(false, "بهبود پیمایش یک‌سوایپی و نود ریپلای", "در حالت یک‌سوایپی پیام‌های طولانی، ریپلای دیگر پنهان نمی‌شود و ادغام متن ریپلای به صورت پیش‌فرض خاموش است."));
-            list.add(new Entry(false, "حذف کامل گزینه‌های تکراری تنظیمات", "تمام ۹ دسته‌بندی تنظیمات ساراگرام پاکسازی شدند تا هر گزینه فقط در جای اصلی خودش باشد."));
-            list.add(new Entry(false, "صفحه تغییرات موردی و خوانا", "هر ویژگی و رفع باگ در یک ردیف جداگانه قابل سوایپ و اسکرول قرار گرفته است."));
-            list.add(new Entry(false, "اصلاح نوار پوشه‌های پایین صفحه، قفل با تکان گوشی و کاستوم لنگوج", "انتقال واقعی نوار پوشه‌ها به پایین صفحه، باز شدن صفحه قفل تمام‌صفحه هنگام تکان دادن گوشی (بدون خروج از برنامه) و افزودن عنوان واضح بالای کادرهای ویرایش کاستوم لنگوج."));
-
-            list.add(new Entry(true, "امکانات کلیدی سری ۲.۰", null));
-            list.add(new Entry(false, "ارتقا به هسته تلگرام رسمی ۱۳.۴.۶", "پشتیبانی کامل از آخرین قابلیت‌های امنیتی و ارتباطی."));
-            list.add(new Entry(false, "زبان اختصاصی (کاستوم لنگوج)", "ویرایش دلخواه متن دکمه‌ها و وضعیت‌های برنامه، قوانین جایگزینی کلمات و دریافت پک‌های آنلاین."));
-            list.add(new Entry(false, "خواندن دقیق آرای نظرسنجی", "اعلام کل آرا، تعداد رأی و درصد هر گزینه و انتخاب شما توسط صفحه‌خوان."));
-            list.add(new Entry(false, "استودیوی انکد، دیکد و رمزنگاری", "پشتیبانی از Base64، Hex، Binary، Morse، SHA-256 و رمزنگاری AES-256 در صفحه اختصاصی و منوی پیام‌ها."));
-            list.add(new Entry(false, "خزانه گیف‌های محلی داخل پنل ایموجی", "افزودن گیف از حافظه گوشی و کپی یکجای گیف‌های ابری."));
-            list.add(new Entry(false, "ابزارهای گفتگو، صوت و امنیت", "پین محلی نامحدود، زمان‌بند شمسی، پاسخ‌گوی خودکار، تغییر صدای حرفه‌ای، قفل اضطراری با تکان گوشی، حالت مطالعه و جعبه ابزار ادمین."));
+            list.add(new Entry(true, "فونت‌ها، تم‌ها و امکانات جدید اختیاری (پیش‌فرض خاموش)", null));
+            list.add(new Entry(false, "فونت‌های جدید فارسی و انگلیسی", "افزودن ایران‌نستعلیق اصیل فارسی، گلزار، لاله‌زار، مرحی، امیری و فونت‌های ترکیبی انگلیسی Poppins، Playfair و Dancing Script همراه با پیش‌نمایش زنده حباب چت."));
+            list.add(new Entry(false, "تم‌های رنگی چت و شخصی‌سازی کامل رنگ‌ها", "۸ تم آماده (آبی و مشکی، زرشکی سلطنتی، زمردی، بنفش کهکشانی، طلایی آمولد، اقیانوسی، سرمه‌ای و رزگلد) همراه با انتخاب دستی رنگ پیام من، پیام طرف، هدر و پس‌زمینه."));
+            list.add(new Entry(false, "تله متجاوز با سلفی بی‌صدای دوربین جلو به گالری", "امکان تنظیم تعداد رمز اشتباه (۱ تا ۵ بار) و عکاسی بی‌صدا با دوربین جلو و ذخیره مستقیم در گالری (Pictures/Saragram/Intruder)."));
+            list.add(new Entry(false, "دانلودر یوتیوب، اینستاگرام، تیک‌تاک، ایکس و آپارات", "دریافت ویدیو با انتخاب کیفیت یا صوت MP3 بدون نیاز به فیلترشکن، ذخیره در Downloads/Saragram/Social و ارسال مستقیم در چت."));
+            list.add(new Entry(false, "زیبانویس پیام در منوی سه‌نقطه چت", "سبک‌های کشیده و قاب‌دار فارسی به همراه ۱۲ فونت واقعی یونیکد انگلیسی قابل مشاهده برای طرف مقابل."));
+            list.add(new Entry(false, "انتقال امن اعضای گروه", "قابلیت اختیاری انتخاب دستی اعضا و دعوت زمان‌بندی‌شده به گروه یا کانال مقصد با محافظت ضد ریپورت."));
+            list.add(new Entry(false, "مجموعه کامل قابلیت‌های پیشرفته ساراگرام ۲.۱", "پنجاه ابزار تازه در بخش‌های گفتگو، صوت و رسانه، دسترس‌پذیری صفحه‌خوان، امنیت و شبکه (شامل حذف سکوت ویس، پیام تکرارشونده، کپی کد تایید، سپر ضد فیشینگ ایرانی، مخفی‌سازی آیکون، بکاپ رمزنگاری AES-256، بنچمارک زنده پروکسی و پیگیری پاسخ گزارش باگ‌ها) — همگی بدون تکرار و با پیش‌فرض خاموش."));
         } else {
-            list.add(new Entry(true, "New in 2.0.1", null));
-            list.add(new Entry(false, "Up to 10 Simultaneous Free Accounts", "Use up to 10 active accounts side by side without requiring Premium."));
-            list.add(new Entry(false, "Hybrid Persian & English Photo OCR", "Real text extraction from photos plus on-device scene description when no text is present."));
-            list.add(new Entry(false, "Full Chat-List Last Message Reading", "Optional accessibility toggle so screen readers read the full last message without mid-word truncation."));
-            list.add(new Entry(false, "Real Profiles in Hidden Chats Vault", "Hidden chats now render real avatars, last message previews, timestamps, and unread counts."));
+            list.add(new Entry(true, "Bug Fixes & Stability in 2.1.0", null));
+            list.add(new Entry(false, "High-Contrast Text Inputs on Android 16", "Bug report boxes and all Saragram input dialogs now maintain crisp contrast across Light, Dark, and AMOLED themes."));
+            list.add(new Entry(false, "Local GIF Sending & Live Visual Previews", "Fixed silent local GIF send failures and rebuilt the local GIF vault with real visual thumbnails."));
+            list.add(new Entry(false, "Fullscreen GIF Black-Screen Fix", "Fullscreen GIFs now decode and animate immediately on the first open."));
+            list.add(new Entry(false, "Accurate Local Read State in Ghost Mode", "Opening a chat in Ghost Mode clears your local unread badge without sending read receipts to the sender."));
+            list.add(new Entry(false, "100% Custom Language Coverage + Meowi & Juju Packs", "Custom overrides now apply reliably to typing indicators and modern strings, with one-tap Meowi and Juju presets."));
+            list.add(new Entry(false, "Permanent Saragram Branding", "Locked Saragram branding in headers and strings so Telegram never reappears."));
+            list.add(new Entry(false, "Clean TalkBack Voice Recording", "Eliminated the 'Unlabeled' TalkBack announcement right when voice recording begins."));
+            list.add(new Entry(false, "Voice Search Moved Inside Search Bar", "Cleaner main header with voice search neatly inside the search field."));
 
-            list.add(new Entry(true, "Fixes & Polish", null));
-            list.add(new Entry(false, "Save Files to Downloads/Saragram", "All saved files, photos, videos, and music are stored under Saragram folders instead of Telegram."));
-            list.add(new Entry(false, "Full Screen-Reader Values in Settings", "Long option values stay visually clean while TalkBack and Jieshuo read the complete text."));
-            list.add(new Entry(false, "Improved Single-Swipe & Reply Handling", "Replies stay separate and accessible in single-swipe mode; reply-merge summary is off by default."));
-            list.add(new Entry(false, "Zero Duplicate Settings", "All 9 settings categories were cleaned up so every option appears once in its right place."));
-            list.add(new Entry(false, "Item-by-Item Changelog Screen", "Every feature and fix is now a separate swipeable and scrollable card."));
+            list.add(new Entry(true, "New Fonts & 50 Opt-In Pro Features (Default Off)", null));
+            list.add(new Entry(false, "New Persian & English Fonts", "Added Nastaliq, Gulzar, Lalezar, Marhey, Amiri, Poppins, Playfair, and Dancing Script with an optional live bubble preview picker."));
+            list.add(new Entry(false, "Safe Group Member Transfer", "Opt-in manual multi-select transfer with rate-limiting and flood protection."));
+            list.add(new Entry(false, "50 Opt-In Pro Tools", "Skip Silence, Recurring Messages, OTP Smart Copy, Phishing Shield, App Camouflage, AES-256 Encrypted Backup, Live Proxy Benchmark, Bug Report Tracker, and 42 more tools — zero duplicates, all off by default."));
         }
         return list;
     }
