@@ -1,4 +1,4 @@
-name: Build Saragram Android
+name: Build Nanogram Android
 
 on:
   push:
@@ -89,7 +89,7 @@ jobs:
             /opt/hostedtoolcache/CodeQL /usr/share/miniconda /usr/local/share/chromium
           df -h
 
-      - name: Checkout Saragram with submodules
+      - name: Checkout Nanogram with submodules
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -130,7 +130,7 @@ jobs:
           fi
           echo "$SARAGRAM_KEYSTORE_BASE64" | base64 --decode > /tmp/saragram-release.jks
 
-      - name: Build Saragram Standalone APK (${{ matrix.target.tag }})
+      - name: Build Nanogram Standalone APK (${{ matrix.target.tag }})
         env:
           TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
           TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
@@ -157,7 +157,7 @@ jobs:
             echo "Built APK not found!"
             exit 1
           fi
-          OUT_APK="dist/Saragram-${{ matrix.target.tag }}.apk"
+          OUT_APK="dist/Nanogram-${{ matrix.target.tag }}.apk"
           cp "$APK_PATH" "$OUT_APK"
           ls -lh "$OUT_APK"
           sha256sum "$OUT_APK"
@@ -208,22 +208,22 @@ jobs:
           cd release-assets
           ls -lh
           for apk in \
-            Saragram-arm64-v8a.apk \
-            Saragram-armeabi-v7a.apk \
-            Saragram-x86_64.apk \
-            Saragram-x86.apk \
-            Saragram-universal.apk; do
+            Nanogram-arm64-v8a.apk \
+            Nanogram-armeabi-v7a.apk \
+            Nanogram-x86_64.apk \
+            Nanogram-x86.apk \
+            Nanogram-universal.apk; do
             if [ ! -s "$apk" ]; then
               echo "ERROR: Missing or empty release APK: $apk"
               exit 1
             fi
           done
           sha256sum \
-            Saragram-arm64-v8a.apk \
-            Saragram-armeabi-v7a.apk \
-            Saragram-x86_64.apk \
-            Saragram-x86.apk \
-            Saragram-universal.apk > SHA256SUMS.txt
+            Nanogram-arm64-v8a.apk \
+            Nanogram-armeabi-v7a.apk \
+            Nanogram-x86_64.apk \
+            Nanogram-x86.apk \
+            Nanogram-universal.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Prepare release notes
@@ -234,7 +234,7 @@ jobs:
           if [ -f "$NOTES_FILE" ]; then
             cp "$NOTES_FILE" release-notes.md
           else
-            printf 'Saragram %s — signed standalone Android APK builds for arm64-v8a, armeabi-v7a, x86_64, x86, and universal (all ABIs), plus SHA256SUMS.txt.\n' "$RELEASE_TAG" > release-notes.md
+            printf 'Nanogram %s — signed standalone Android APK builds for arm64-v8a, armeabi-v7a, x86_64, x86, and universal (all ABIs), plus SHA256SUMS.txt.\n' "$RELEASE_TAG" > release-notes.md
           fi
 
       - name: Upload SHA256SUMS artifact
@@ -248,15 +248,15 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.plan.outputs.release_tag }}
-          name: Saragram ${{ needs.plan.outputs.release_tag }}
+          name: Nanogram ${{ needs.plan.outputs.release_tag }}
           body_path: release-notes.md
           draft: false
           prerelease: false
           make_latest: true
           files: |
-            release-assets/Saragram-arm64-v8a.apk
-            release-assets/Saragram-armeabi-v7a.apk
-            release-assets/Saragram-x86_64.apk
-            release-assets/Saragram-x86.apk
-            release-assets/Saragram-universal.apk
+            release-assets/Nanogram-arm64-v8a.apk
+            release-assets/Nanogram-armeabi-v7a.apk
+            release-assets/Nanogram-x86_64.apk
+            release-assets/Nanogram-x86.apk
+            release-assets/Nanogram-universal.apk
             release-assets/SHA256SUMS.txt
