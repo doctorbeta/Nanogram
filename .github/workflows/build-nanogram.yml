@@ -80,7 +80,7 @@ jobs:
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
         with:
-          cache-read-only: ${{ matrix.target.tag != 'arm64-v8a' }}
+          cache-read-only: false
 
       - name: Prepare Nanogram signing keystore
         env:
