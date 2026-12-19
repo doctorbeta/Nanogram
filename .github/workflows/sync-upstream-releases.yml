@@ -1,0 +1,75 @@
+name: Sync upstream releases
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream-releases
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up GitHub CLI
+        run: gh --version
+
+      - name: Import upstream releases and assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM: mohamadmehdihashembeigi/Saragram
+          FORK: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git remote add upstream "https://github.com/${UPSTREAM}.git"
+          git fetch upstream '+refs/tags/*:refs/tags/*'
+
+          gh api --paginate "repos/${UPSTREAM}/releases?per_page=100" --jq '.[] | @base64' |
+          while IFS= read -r encoded; do
+            release="$(printf '%s' "$encoded" | base64 --decode)"
+            tag="$(jq -r '.tag_name' <<< "$release")"
+            title="$(jq -r '.name // .tag_name' <<< "$release")"
+            body="$(jq -r '.body // ""' <<< "$release")"
+            prerelease="$(jq -r '.prerelease' <<< "$release")"
+
+            echo "Processing release $tag"
+
+            if ! git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null 2>&1; then
+              git push origin "refs/tags/$tag"
+            fi
+
+            if ! gh release view "$tag" --repo "$FORK" >/dev/null 2>&1; then
+              notes_file="$(mktemp)"
+              printf '%s' "$body" > "$notes_file"
+              args=(release create "$tag" --repo "$FORK" --title "$title" --notes-file "$notes_file" --verify-tag)
+              if [[ "$prerelease" == "true" ]]; then
+                args+=(--prerelease)
+              fi
+              gh "${args[@]}"
+              rm -f "$notes_file"
+            fi
+
+            asset_count="$(jq '.assets | length' <<< "$release")"
+            if [[ "$asset_count" -gt 0 ]]; then
+              asset_dir="$(mktemp -d)"
+              while IFS= read -r asset; do
+                asset_name="$(jq -r '.name' <<< "$asset")"
+                asset_url="$(jq -r '.browser_download_url' <<< "$asset")"
+                curl --fail --location --silent --show-error "$asset_url" --output "$asset_dir/$asset_name"
+                gh release upload "$tag" "$asset_dir/$asset_name" --repo "$FORK" --clobber
+              done < <(jq -c '.assets[]' <<< "$release")
+              rm -rf "$asset_dir"
+            fi
+          done
