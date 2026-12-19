@@ -1,41 +1,21 @@
 {
   "project_info": {
-    "project_number": "100000000000",
-    "firebase_url": "https://saragram-placeholder.firebaseio.com",
-    "project_id": "saragram-placeholder",
-    "storage_bucket": "saragram-placeholder.appspot.com"
+    "project_number": "1044293964301",
+    "project_id": "nanogram-mimdal13",
+    "storage_bucket": "nanogram-mimdal13.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:100000000000:android:1111111111111111",
+        "mobilesdk_app_id": "1:1044293964301:android:50d78ad21f9ff968257b44",
         "android_client_info": {
-          "package_name": "ir.avanet.saragram"
+          "package_name": "ir.nanogram.messenger"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSySaragramPlaceholderKey000000000000"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:100000000000:android:2222222222222222",
-        "android_client_info": {
-          "package_name": "ir.avanet.saragram.debug"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSySaragramPlaceholderKey000000000000"
+          "current_key": "AIzaSyAr9PNIMu-h1OAriAomrHSFZFJqVotD9uQ"
         }
       ],
       "services": {
