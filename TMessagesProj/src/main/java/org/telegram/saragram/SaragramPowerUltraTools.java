@@ -347,7 +347,7 @@ public final class SaragramPowerUltraTools {
                     : ("Pomodoro timer (" + minutes + " min) finished!");
             SaragramA11yUltraTools.playSineToneAsync(880.0, 140, 0.3f, 200L);
             SaragramAccessibility.announce(done);
-            Context ctx = ApplicationLoader.applicationContext;
+            Context ctx = org.telegram.messenger.ApplicationLoader.applicationContext;
             if (ctx != null) Toast.makeText(ctx, done, Toast.LENGTH_LONG).show();
         };
         AndroidUtilities.runOnUIThread(activePomodoroRunnable, minutes * 60_000L);

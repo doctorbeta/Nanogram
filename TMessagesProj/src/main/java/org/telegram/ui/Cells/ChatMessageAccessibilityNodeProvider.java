@@ -329,7 +329,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                 }
                 if (cell.currentMessageObject.isVoiceTranscriptionOpen()) {
                     sb.append("\n");
-                    String trText = cell.currentMessageObject.getVoiceTranscription();
+                    CharSequence trText = cell.currentMessageObject.getVoiceTranscription();
                     if (!TextUtils.isEmpty(trText)) {
                         sb.append(org.telegram.saragram.SaragramStrings.isPersian() ? "متن ویس: " : "Voice transcript: ");
                         sb.append(trText);

@@ -311,7 +311,7 @@ public final class SaragramA11yUltraTools {
 
     public static void copyVoiceTranscription(MessageObject msg) {
         if (msg == null) return;
-        String text = msg.getVoiceTranscription();
+        CharSequence text = msg.getVoiceTranscription();
         if (TextUtils.isEmpty(text) && msg.messageOwner != null) {
             text = msg.messageOwner.voiceTranscription;
         }
@@ -584,7 +584,7 @@ public final class SaragramA11yUltraTools {
             } else {
                 label = fa ? "ایموجی سفارشی" : "custom emoji";
             }
-            sb.append(rc.count).append(" ").append(label);
+            sb.append(String.valueOf(rc.count)).append(" ").append(label);
             if (i + 1 < count) {
                 sb.append(fa ? "، " : ", ");
             }

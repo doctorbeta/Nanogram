@@ -728,7 +728,7 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 break;
             case ID_V211_UNREAD_FILTER:
                 SaragramConfig.setUnreadMentionsFilterEnabled(!SaragramConfig.isUnreadMentionsFilterEnabled());
-                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                getNotificationCenter().postNotificationName(org.telegram.messenger.NotificationCenter.updateInterfaces, 0);
                 break;
             case ID_V211_CROSS_GROUP_SEARCH:
                 SaragramConfig.setCrossGroupUserSearchEnabled(!SaragramConfig.isCrossGroupUserSearchEnabled());
