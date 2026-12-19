@@ -12420,6 +12420,9 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (!hasOnlyEmoji) {
             text = AndroidUtilities.getTrimmedString(text);
             if (text != null && text.length() > 0) {
+                if (org.telegram.saragram.SaragramConfig.isTextSnippetsEnabled()) {
+                    text = org.telegram.saragram.SaragramChatUltraTools.expandSnippetIfMatched(text.toString());
+                }
                 String converted = org.telegram.saragram.SaragramInlineConverter.tryConvert(text.toString());
                 if (converted != null) {
                     text = converted;
@@ -15682,7 +15685,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             if (messageEditText != null) {
                 messageEditText.setVisibility(View.VISIBLE);
             }
-            emojiButton.setVisibility(View.VISIBLE);
+            emojiButton.setVisibility(org.telegram.saragram.SaragramConfig.isHideComposerStickerButton() ? View.GONE : View.VISIBLE);
             deleteRichDraftButton.setVisibility(View.GONE);
             sendButton.setLocked(false);
         }
@@ -15855,6 +15858,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         final TLRPC.User user = getParentFragment() == null ? null : getParentFragment().getCurrentUser();
         final boolean visible =
             !org.telegram.saragram.SaragramConfig.isHideChatGiftButton() &&
+            !org.telegram.saragram.SaragramConfig.isHideComposerGiftButton() &&
             !MessagesController.getInstance(currentAccount).premiumPurchaseBlocked() &&
             getParentFragment() != null && user != null &&
             !BuildVars.IS_BILLING_UNAVAILABLE &&

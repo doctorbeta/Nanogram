@@ -42,6 +42,10 @@
     <item name="acc_action_saragram_voice_menu" type="id"/>
     <item name="acc_action_saragram_codec" type="id"/>
     <item name="acc_action_saragram_ocr" type="id"/>
+    <item name="acc_action_saragram_transcribe" type="id"/>
+    <item name="acc_action_saragram_copy_transcription" type="id"/>
+    <item name="acc_action_saragram_summarize_post" type="id"/>
+    <item name="acc_action_saragram_edit_history" type="id"/>
     <item name="acc_action_saragram_dialog_mark_read" type="id"/>
     <item name="acc_action_saragram_dialog_mute" type="id"/>
     <item name="acc_action_saragram_dialog_local_pin" type="id"/>

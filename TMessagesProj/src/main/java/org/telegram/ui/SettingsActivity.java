@@ -528,11 +528,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         avatarView.setForUserOrChat(user, avatarDrawable);
         titleView.setText(UserObject.getUserName(user));
         final StringBuilder sb = new StringBuilder();
-        if (user != null && !org.telegram.saragram.SaragramConfig.isHidePhoneInSettings()) {
+        if (user != null && !org.telegram.saragram.SaragramConfig.isHidePhoneInSettings() && !org.telegram.saragram.SaragramConfig.isHidePhoneAndIdEnabled()) {
             sb.append(PhoneFormat.getInstance().format("+" + user.phone));
         }
         final String username = UserObject.getPublicUsername(user);
-        if (username != null) {
+        if (username != null && !org.telegram.saragram.SaragramConfig.isHidePhoneAndIdEnabled()) {
             if (sb.length() > 0) {
                 sb.append(" • ");
             }
@@ -946,7 +946,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 presentSettingFragment(new FiltersSetupActivity());
                 break;
             case 8:
-                presentSettingFragment(new SessionsActivity(0));
+                org.telegram.saragram.SaragramPrivacyUltraTools.guardSettingsOrDevices(getParentActivity(), () -> presentSettingFragment(new SessionsActivity(0)));
                 break;
             case 9:
                 presentSettingFragment(new LiteModeSettingsActivity());

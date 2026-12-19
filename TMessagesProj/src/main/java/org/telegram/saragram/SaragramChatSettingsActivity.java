@@ -118,6 +118,19 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
     private static final int ID_DISABLE_NEXT_CHANNEL = 60;
 
     private static final int ID_V21_MEMBER_TRANSFER = 600;
+    private static final int ID_V211_ONLINE_WATCH = 801;
+    private static final int ID_V211_UNREAD_FILTER = 802;
+    private static final int ID_V211_CROSS_GROUP_SEARCH = 803;
+    private static final int ID_V211_EDIT_HISTORY = 804;
+    private static final int ID_V211_SAVED_TABS = 805;
+    private static final int ID_V211_SNIPPETS = 806;
+    private static final int ID_V211_SNIPPETS_MANAGE = 8061;
+    private static final int ID_V211_AUTO_ARCHIVE = 807;
+    private static final int ID_V211_AUTO_ARCHIVE_RUN = 8071;
+    private static final int ID_V211_PER_CHAT_CACHE = 808;
+    private static final int ID_V211_FINGLISH = 809;
+    private static final int ID_V211_POST_SUMMARIZER = 810;
+    private static final int ID_V211_CHANNEL_POST_QUEUE = 842;
     private static final int ID_V21_RECURRING_MSG = 601;
     private static final int ID_V21_COMBINED_FILTER = 602;
     private static final int ID_V21_QUICK_REPLY_VARS = 603;
@@ -324,6 +337,37 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isChannelHashtagIndexEnabled()));
         items.add(UItem.asCheck(ID_V21_FANCY_TEXT, SaragramStrings.get("v21_fancy_text"))
                 .setChecked(SaragramConfig.isFancyTextEnabled()));
+
+        items.add(UItem.asHeader(SaragramStrings.get("sec_v211_ultra")));
+        items.add(UItem.asCheck(ID_V211_ONLINE_WATCH, SaragramStrings.get("v211_online_watch"))
+                .setChecked(SaragramConfig.isOnlineWatchNotifyEnabled()));
+        items.add(UItem.asCheck(ID_V211_UNREAD_FILTER, SaragramStrings.get("v211_unread_filter"))
+                .setChecked(SaragramConfig.isUnreadMentionsFilterEnabled()));
+        items.add(UItem.asCheck(ID_V211_CROSS_GROUP_SEARCH, SaragramStrings.get("v211_cross_group_search"))
+                .setChecked(SaragramConfig.isCrossGroupUserSearchEnabled()));
+        items.add(UItem.asCheck(ID_V211_EDIT_HISTORY, SaragramStrings.get("v211_edit_history"))
+                .setChecked(SaragramConfig.isLocalEditHistoryEnabled()));
+        items.add(UItem.asCheck(ID_V211_SAVED_TABS, SaragramStrings.get("v211_saved_tabs"))
+                .setChecked(SaragramConfig.isSavedMsgTabsEnabled()));
+        items.add(UItem.asCheck(ID_V211_SNIPPETS, SaragramStrings.get("v211_snippets"))
+                .setChecked(SaragramConfig.isTextSnippetsEnabled()));
+        if (SaragramConfig.isTextSnippetsEnabled()) {
+            items.add(UItem.asButton(ID_V211_SNIPPETS_MANAGE, SaragramStrings.get("v211_snippets_manage"),
+                    String.valueOf(SaragramChatUltraTools.getSnippets().size())));
+        }
+        items.add(UItem.asCheck(ID_V211_AUTO_ARCHIVE, SaragramStrings.get("v211_auto_archive_ch"))
+                .setChecked(SaragramConfig.isAutoArchiveStaleChannelsEnabled()));
+        if (SaragramConfig.isAutoArchiveStaleChannelsEnabled()) {
+            items.add(UItem.asButton(ID_V211_AUTO_ARCHIVE_RUN, SaragramStrings.get("v211_auto_archive_run")));
+        }
+        items.add(UItem.asCheck(ID_V211_PER_CHAT_CACHE, SaragramStrings.get("v211_per_chat_cache"))
+                .setChecked(SaragramConfig.isPerChatCacheCleanEnabled()));
+        items.add(UItem.asCheck(ID_V211_FINGLISH, SaragramStrings.get("v211_finglish_conv"))
+                .setChecked(SaragramConfig.isFinglishConverterEnabled()));
+        items.add(UItem.asCheck(ID_V211_POST_SUMMARIZER, SaragramStrings.get("v211_post_summarizer"))
+                .setChecked(SaragramConfig.isLocalPostSummarizerEnabled()));
+        items.add(UItem.asCheck(ID_V211_CHANNEL_POST_QUEUE, SaragramStrings.get("v211_ch_post_queue"))
+                .setChecked(SaragramConfig.isChannelPostQueueEnabled()));
         items.add(UItem.asShadow(SaragramStrings.get("sec_forward_voice_info")));
     }
 
@@ -678,6 +722,46 @@ public class SaragramChatSettingsActivity extends UniversalFragment {
                 break;
             case ID_V21_FANCY_TEXT:
                 SaragramConfig.setFancyTextEnabled(!SaragramConfig.isFancyTextEnabled());
+                break;
+            case ID_V211_ONLINE_WATCH:
+                SaragramConfig.setOnlineWatchNotifyEnabled(!SaragramConfig.isOnlineWatchNotifyEnabled());
+                break;
+            case ID_V211_UNREAD_FILTER:
+                SaragramConfig.setUnreadMentionsFilterEnabled(!SaragramConfig.isUnreadMentionsFilterEnabled());
+                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                break;
+            case ID_V211_CROSS_GROUP_SEARCH:
+                SaragramConfig.setCrossGroupUserSearchEnabled(!SaragramConfig.isCrossGroupUserSearchEnabled());
+                break;
+            case ID_V211_EDIT_HISTORY:
+                SaragramConfig.setLocalEditHistoryEnabled(!SaragramConfig.isLocalEditHistoryEnabled());
+                break;
+            case ID_V211_SAVED_TABS:
+                SaragramConfig.setSavedMsgTabsEnabled(!SaragramConfig.isSavedMsgTabsEnabled());
+                break;
+            case ID_V211_SNIPPETS:
+                SaragramConfig.setTextSnippetsEnabled(!SaragramConfig.isTextSnippetsEnabled());
+                break;
+            case ID_V211_SNIPPETS_MANAGE:
+                SaragramChatUltraTools.showSnippetsManagerDialog(getParentActivity());
+                return;
+            case ID_V211_AUTO_ARCHIVE:
+                SaragramConfig.setAutoArchiveStaleChannelsEnabled(!SaragramConfig.isAutoArchiveStaleChannelsEnabled());
+                break;
+            case ID_V211_AUTO_ARCHIVE_RUN:
+                SaragramChatUltraTools.runAutoArchiveStaleMutedChannels(getParentActivity(), currentAccount, true);
+                return;
+            case ID_V211_PER_CHAT_CACHE:
+                SaragramConfig.setPerChatCacheCleanEnabled(!SaragramConfig.isPerChatCacheCleanEnabled());
+                break;
+            case ID_V211_FINGLISH:
+                SaragramConfig.setFinglishConverterEnabled(!SaragramConfig.isFinglishConverterEnabled());
+                break;
+            case ID_V211_POST_SUMMARIZER:
+                SaragramConfig.setLocalPostSummarizerEnabled(!SaragramConfig.isLocalPostSummarizerEnabled());
+                break;
+            case ID_V211_CHANNEL_POST_QUEUE:
+                SaragramConfig.setChannelPostQueueEnabled(!SaragramConfig.isChannelPostQueueEnabled());
                 break;
             default:
                 return;

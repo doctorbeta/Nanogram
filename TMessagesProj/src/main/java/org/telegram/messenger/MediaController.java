@@ -4077,6 +4077,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 }
                 audioPlayer.setStreamType(useFrontSpeaker ? AudioManager.STREAM_VOICE_CALL : AudioManager.STREAM_MUSIC);
                 audioPlayer.play();
+                org.telegram.saragram.SaragramMediaUltraTools.applyVoiceAutoGain(audioPlayer.getAudioSessionId(), messageObject != null && messageObject.isVoice());
                 if (!messageObject.isVoice()) {
                     if (audioVolumeAnimator != null) {
                         audioVolumeAnimator.removeAllListeners();
@@ -5224,7 +5225,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                         requestRecordAudioFocus(true);
 //                        MediaDataController.getInstance(recordingCurrentAccount).pushDraftVoiceMessage(recordDialogId, recordTopicId, null);
 //
-                        audioRecorder = new AudioRecord(org.telegram.saragram.SaragramConfig.isCleanMicSource() ? MediaRecorder.AudioSource.MIC : MediaRecorder.AudioSource.DEFAULT, sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, recordBufferSize);
+                        audioRecorder = new AudioRecord(org.telegram.saragram.SaragramMediaUltraTools.resolveMicAudioSource(org.telegram.saragram.SaragramConfig.isCleanMicSource() ? MediaRecorder.AudioSource.MIC : MediaRecorder.AudioSource.DEFAULT), sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, recordBufferSize);
                         recordStartTime = System.currentTimeMillis();
                         writtenFrame = 0;
                         samplesCount = 0;
@@ -5331,7 +5332,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 }
 
                 audioRecorderPaused = false;
-                audioRecorder = new AudioRecord(org.telegram.saragram.SaragramConfig.isCleanMicSource() ? MediaRecorder.AudioSource.MIC : MediaRecorder.AudioSource.DEFAULT, sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, recordBufferSize);
+                audioRecorder = new AudioRecord(org.telegram.saragram.SaragramMediaUltraTools.resolveMicAudioSource(org.telegram.saragram.SaragramConfig.isCleanMicSource() ? MediaRecorder.AudioSource.MIC : MediaRecorder.AudioSource.DEFAULT), sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, recordBufferSize);
                 recordStartTime = System.currentTimeMillis();
                 recordTimeCount = 0;
                 writtenFrame = 0;

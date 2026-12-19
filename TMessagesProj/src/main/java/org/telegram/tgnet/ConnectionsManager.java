@@ -724,7 +724,8 @@ public class ConnectionsManager extends BaseController {
     }
 
     private static boolean isMtprotoEngineEnabled(int account) {
-        return org.telegram.messenger.AppGlobalConfig.mtprotoEngineAtStart(account);
+        // Keep Saragram on the proven classic tgnet stack to prevent unbounded concurrent authKeyPerm proxy probes.
+        return false;
     }
 
     public static void setLangCode(String langCode) {
@@ -877,6 +878,7 @@ public class ConnectionsManager extends BaseController {
             FeedReports.connectionChanged(currentAccount, state); // reads in flight at a drop (O7)
             AccountInstance.getInstance(currentAccount).getNotificationCenter().postNotificationName(NotificationCenter.didUpdateConnectionState);
             org.telegram.saragram.SaragramProxyManager.onConnectionStateChanged(state, currentAccount);
+            org.telegram.saragram.SaragramA11yUltraTools.onConnectionStateChanged(state, currentAccount);
         });
     }
 

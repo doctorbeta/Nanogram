@@ -313,6 +313,10 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                 if (!TextUtils.isEmpty(extraMediaDesc)) {
                     sb.append(", ").append(extraMediaDesc);
                 }
+                final String stickerGifDesc = org.telegram.saragram.SaragramA11yUltraTools.describeStickerOrGif(cell.currentMessageObject);
+                if (!TextUtils.isEmpty(stickerGifDesc)) {
+                    sb.append(", ").append(stickerGifDesc);
+                }
                 if (cell.documentAttach != null) {
                     if (cell.documentAttachType == ChatMessageCell.DOCUMENT_ATTACH_TYPE_VIDEO) {
                         sb.append(", ");
@@ -325,7 +329,16 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                 }
                 if (cell.currentMessageObject.isVoiceTranscriptionOpen()) {
                     sb.append("\n");
-                    sb.append(cell.currentMessageObject.getVoiceTranscription());
+                    String trText = cell.currentMessageObject.getVoiceTranscription();
+                    if (!TextUtils.isEmpty(trText)) {
+                        sb.append(org.telegram.saragram.SaragramStrings.isPersian() ? "متن ویس: " : "Voice transcript: ");
+                        sb.append(trText);
+                    } else if (org.telegram.ui.Components.TranscribeButton.isTranscribing(cell.currentMessageObject)) {
+                        sb.append(org.telegram.saragram.SaragramStrings.isPersian() ? "در حال تبدیل ویس به متن..." : "Transcribing voice...");
+                    }
+                } else if (org.telegram.ui.Components.TranscribeButton.isTranscribing(cell.currentMessageObject)) {
+                    sb.append("\n");
+                    sb.append(org.telegram.saragram.SaragramStrings.isPersian() ? "در حال تبدیل ویس به متن..." : "Transcribing voice...");
                 } else {
                     if (MessageObject.getMedia(cell.currentMessageObject.messageOwner) != null && !TextUtils.isEmpty(cell.currentMessageObject.caption)) {
                         sb.append("\n");
@@ -372,27 +385,16 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                     timeMetaSb.append(org.telegram.saragram.SaragramAccessibility.formatMessageTimestamp(cell.currentMessageObject, cell.currentTimeString, false));
                 }
                 int readOrder = org.telegram.saragram.SaragramConfig.getA11yReadOrder();
-                SpannableStringBuilder ordered = new SpannableStringBuilder();
-                if (readOrder == 1) {
-                    ordered.append(sb);
-                    if (senderSb.length() > 0) ordered.append("\n").append(senderSb);
-                    ordered.append(timeMetaSb);
-                } else if (readOrder == 2) {
-                    ordered.append(timeMetaSb);
-                    if (senderSb.length() > 0) ordered.append("\n").append(senderSb);
-                    ordered.append("\n").append(sb);
-                } else {
-                    ordered.append(senderSb);
-                    ordered.append(sb);
-                    ordered.append(timeMetaSb);
-                }
-                sb = ordered;
+                sb = org.telegram.saragram.SaragramA11yUltraTools.orderMessageParts(senderSb, sb, timeMetaSb, readOrder);
                 if (cell.getRepliesCount() > 0 && !cell.hasCommentLayout()) {
                     sb.append("\n");
                     sb.append(formatPluralString("AccDescrNumberOfReplies", cell.getRepliesCount()));
                 }
                 if (!org.telegram.saragram.SaragramConfig.isHideReactionsInMessages() && cell.currentMessageObject.messageOwner.reactions != null && cell.currentMessageObject.messageOwner.reactions.results != null) {
-                    if (cell.currentMessageObject.messageOwner.reactions.results.size() == 1) {
+                    if (org.telegram.saragram.SaragramConfig.isPersianReactionReadoutEnabled()
+                            && org.telegram.saragram.SaragramA11yUltraTools.appendPersianReactions(sb, cell.currentMessageObject)) {
+                        // Persian itemized reaction readout appended cleanly
+                    } else if (cell.currentMessageObject.messageOwner.reactions.results.size() == 1) {
                         TLRPC.ReactionCount reaction = cell.currentMessageObject.messageOwner.reactions.results.get(0);
                         String emoticon = reaction.reaction instanceof TLRPC.TL_reactionEmoji ? ((TLRPC.TL_reactionEmoji) reaction.reaction).emoticon : "";
                         if (reaction.count == 1) {
@@ -469,7 +471,8 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
             }
 
             final boolean saragramSingleSwipe = org.telegram.saragram.SaragramConfig.isSingleSwipeLongMessages();
-            if (saragramSingleSwipe || Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+            // Always keep Spannable ClickableSpans on API 24+ even in Single-Swipe mode so TalkBack Links/Actions stay clickable!
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
                 info.setContentDescription(cell.accessibilityText.toString());
             } else {
                 info.setText(cell.accessibilityText);
@@ -530,8 +533,34 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                 cell.seekBarAccessibilityDelegate.onInitializeAccessibilityNodeInfoInternal(info);
             }
 
-            if (!saragramSingleSwipe && cell.useTranscribeButton && cell.transcribeButton != null) {
+            if (cell.useTranscribeButton && cell.transcribeButton != null) {
                 info.addChild(cell, TRANSCRIBE);
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                        R.id.acc_action_saragram_transcribe,
+                        org.telegram.saragram.SaragramA11yUltraTools.getTranscribeNodeLabel(cell.currentMessageObject)
+                ));
+            }
+            if (cell.currentMessageObject.isVoiceTranscriptionOpen() && !TextUtils.isEmpty(cell.currentMessageObject.getVoiceTranscription())) {
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                        R.id.acc_action_saragram_copy_transcription,
+                        org.telegram.saragram.SaragramStrings.isPersian() ? "کپی متن تبدیل‌شده ویس" : "Copy voice transcript"
+                ));
+            }
+            if (org.telegram.saragram.SaragramConfig.isLocalPostSummarizerEnabled()) {
+                CharSequence postTxt = org.telegram.saragram.SaragramAccessibility.extractCopyableText(cell.currentMessageObject);
+                if (postTxt != null && postTxt.length() >= 160) {
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                            R.id.acc_action_saragram_summarize_post,
+                            org.telegram.saragram.SaragramStrings.isPersian() ? "خلاصه‌سازی ۳ خطی متن" : "Summarize long text"
+                    ));
+                }
+            }
+            if (org.telegram.saragram.SaragramConfig.isLocalEditHistoryEnabled()
+                    && org.telegram.saragram.SaragramChatUltraTools.hasEditHistory(cell.currentMessageObject.getDialogId(), cell.currentMessageObject.getId())) {
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                        R.id.acc_action_saragram_edit_history,
+                        org.telegram.saragram.SaragramStrings.isPersian() ? "تاریخچه ویرایش‌های پیام" : "View edit history"
+                ));
             }
 
             int i;
@@ -539,6 +568,10 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                 if (cell.isChat && cell.currentUser != null && !cell.currentMessageObject.isOut()) {
                     info.addChild(cell, PROFILE);
                 }
+            }
+            final boolean exposeSwipeLinks = org.telegram.saragram.SaragramConfig.isSwipeLinkNodesEnabled()
+                    || (!saragramSingleSwipe && Build.VERSION.SDK_INT < Build.VERSION_CODES.N);
+            if (exposeSwipeLinks) {
                 if (cell.currentMessageObject.messageText instanceof Spannable) {
                     Spannable buffer = (Spannable) cell.currentMessageObject.messageText;
                     CharacterStyle[] links = buffer.getSpans(0, buffer.length(), ClickableSpan.class);
@@ -548,7 +581,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                         i++;
                     }
                 }
-                if (cell.currentMessageObject.caption instanceof Spannable && cell.captionLayout != null) {
+                if (cell.currentMessageObject.caption instanceof Spannable) {
                     Spannable buffer = (Spannable) cell.currentMessageObject.caption;
                     CharacterStyle[] links = buffer.getSpans(0, buffer.length(), ClickableSpan.class);
                     i = 0;
@@ -679,36 +712,47 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                     info.addAction(AccessibilityNodeInfo.ACTION_CLICK);
                 }
             } else if (virtualViewId >= LINK_CAPTION_IDS_START) {
-                if (!(cell.currentMessageObject.caption instanceof Spannable) || cell.captionLayout == null) {
+                if (!(cell.currentMessageObject.caption instanceof Spannable)) {
                     return null;
                 }
                 Spannable buffer = (Spannable) cell.currentMessageObject.caption;
-                ClickableSpan link = getLinkById(virtualViewId, false);
+                ClickableSpan link = getLinkById(virtualViewId, true);
                 if (link == null) {
                     return null;
                 }
                 int[] linkPos = cell.getRealSpanStartAndEnd(buffer, link);
-                String content = buffer.subSequence(linkPos[0], linkPos[1]).toString();
+                int startIdx = Math.max(0, Math.min(linkPos[0], buffer.length()));
+                int endIdx = Math.max(startIdx, Math.min(linkPos[1], buffer.length()));
+                String content = buffer.subSequence(startIdx, endIdx).toString();
                 info.setText(content);
-                for (MessageObject.TextLayoutBlock block : cell.captionLayout.textLayoutBlocks) {
-                    int length = block.textLayout.getText().length();
-                    if (block.charactersOffset <= linkPos[0] && block.charactersOffset + length >= linkPos[1]) {
-                        block.textLayout.getSelectionPath(linkPos[0] - block.charactersOffset, linkPos[1] - block.charactersOffset, linkPath);
-                        linkPath.computeBounds(rectF, true);
-                        rect.set((int) rectF.left, (int) rectF.top, (int) rectF.right, (int) rectF.bottom);
-                        rect.offset(0, (int) block.textYOffset(cell.captionLayout.textLayoutBlocks, cell.transitionParams));
-                        rect.offset(cell.textX, cell.textY);
-                        info.setBoundsInParent(rect);
-                        if (cell.accessibilityVirtualViewBounds.get(virtualViewId) == null) {
-                            cell.accessibilityVirtualViewBounds.put(virtualViewId, new Rect(rect));
+                boolean boundsSet = false;
+                if (cell.captionLayout != null && cell.captionLayout.textLayoutBlocks != null) {
+                    for (MessageObject.TextLayoutBlock block : cell.captionLayout.textLayoutBlocks) {
+                        int length = block.textLayout.getText().length();
+                        if (block.charactersOffset <= startIdx && block.charactersOffset + length >= endIdx) {
+                            block.textLayout.getSelectionPath(startIdx - block.charactersOffset, endIdx - block.charactersOffset, linkPath);
+                            linkPath.computeBounds(rectF, true);
+                            rect.set((int) rectF.left, (int) rectF.top, (int) rectF.right, (int) rectF.bottom);
+                            rect.offset(0, (int) block.textYOffset(cell.captionLayout.textLayoutBlocks, cell.transitionParams));
+                            rect.offset(cell.textX, cell.textY);
+                            if (!rect.isEmpty()) {
+                                boundsSet = true;
+                            }
+                            break;
                         }
-                        rect.offset(pos[0], pos[1]);
-                        info.setBoundsInScreen(rect);
-                        break;
                     }
                 }
+                if (!boundsSet) {
+                    rect.set(dp(12), dp(8), Math.max(dp(48), cell.getMeasuredWidth() - dp(12)), Math.max(dp(36), cell.getMeasuredHeight() - dp(8)));
+                }
+                info.setBoundsInParent(rect);
+                if (cell.accessibilityVirtualViewBounds.get(virtualViewId) == null) {
+                    cell.accessibilityVirtualViewBounds.put(virtualViewId, new Rect(rect));
+                }
+                rect.offset(pos[0], pos[1]);
+                info.setBoundsInScreen(rect);
 
-                info.setClassName("android.widget.TextView");
+                info.setClassName("android.widget.Button");
                 info.setEnabled(true);
                 info.setClickable(true);
                 info.setLongClickable(true);
@@ -724,27 +768,38 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                     return null;
                 }
                 int[] linkPos = cell.getRealSpanStartAndEnd(buffer, link);
-                String content = buffer.subSequence(linkPos[0], linkPos[1]).toString();
+                int startIdx = Math.max(0, Math.min(linkPos[0], buffer.length()));
+                int endIdx = Math.max(startIdx, Math.min(linkPos[1], buffer.length()));
+                String content = buffer.subSequence(startIdx, endIdx).toString();
                 info.setText(content);
-                for (MessageObject.TextLayoutBlock block : cell.currentMessageObject.textLayoutBlocks) {
-                    int length = block.textLayout.getText().length();
-                    if (block.charactersOffset <= linkPos[0] && block.charactersOffset + length >= linkPos[1]) {
-                        block.textLayout.getSelectionPath(linkPos[0] - block.charactersOffset, linkPos[1] - block.charactersOffset, linkPath);
-                        linkPath.computeBounds(rectF, true);
-                        rect.set((int) rectF.left, (int) rectF.top, (int) rectF.right, (int) rectF.bottom);
-                        rect.offset(0, (int) block.textYOffset(cell.currentMessageObject.textLayoutBlocks, cell.transitionParams));
-                        rect.offset(cell.textX, cell.textY);
-                        info.setBoundsInParent(rect);
-                        if (cell.accessibilityVirtualViewBounds.get(virtualViewId) == null) {
-                            cell.accessibilityVirtualViewBounds.put(virtualViewId, new Rect(rect));
+                boolean boundsSet = false;
+                if (cell.currentMessageObject.textLayoutBlocks != null) {
+                    for (MessageObject.TextLayoutBlock block : cell.currentMessageObject.textLayoutBlocks) {
+                        int length = block.textLayout.getText().length();
+                        if (block.charactersOffset <= startIdx && block.charactersOffset + length >= endIdx) {
+                            block.textLayout.getSelectionPath(startIdx - block.charactersOffset, endIdx - block.charactersOffset, linkPath);
+                            linkPath.computeBounds(rectF, true);
+                            rect.set((int) rectF.left, (int) rectF.top, (int) rectF.right, (int) rectF.bottom);
+                            rect.offset(0, (int) block.textYOffset(cell.currentMessageObject.textLayoutBlocks, cell.transitionParams));
+                            rect.offset(cell.textX, cell.textY);
+                            if (!rect.isEmpty()) {
+                                boundsSet = true;
+                            }
+                            break;
                         }
-                        rect.offset(pos[0], pos[1]);
-                        info.setBoundsInScreen(rect);
-                        break;
                     }
                 }
+                if (!boundsSet) {
+                    rect.set(dp(12), dp(8), Math.max(dp(48), cell.getMeasuredWidth() - dp(12)), Math.max(dp(36), cell.getMeasuredHeight() - dp(8)));
+                }
+                info.setBoundsInParent(rect);
+                if (cell.accessibilityVirtualViewBounds.get(virtualViewId) == null) {
+                    cell.accessibilityVirtualViewBounds.put(virtualViewId, new Rect(rect));
+                }
+                rect.offset(pos[0], pos[1]);
+                info.setBoundsInScreen(rect);
 
-                info.setClassName("android.widget.TextView");
+                info.setClassName("android.widget.Button");
                 info.setEnabled(true);
                 info.setClickable(true);
                 info.setLongClickable(true);
@@ -983,12 +1038,18 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
             } else if (virtualViewId == TRANSCRIBE) {
                 info.setClassName("android.widget.Button");
                 info.setEnabled(true);
-                info.setText(cell.currentMessageObject.isVoiceTranscriptionOpen() ? getString("AccActionCloseTranscription", R.string.AccActionCloseTranscription) : getString("AccActionOpenTranscription", R.string.AccActionOpenTranscription));
+                info.setText(org.telegram.saragram.SaragramA11yUltraTools.getTranscribeNodeLabel(cell.currentMessageObject));
                 info.addAction(AccessibilityNodeInfo.ACTION_CLICK);
                 if (cell.transcribeButton != null) {
                     rect.set((int) cell.ensureAudio().transcribeX, (int) cell.ensureAudio().transcribeY, (int) (cell.ensureAudio().transcribeX + cell.transcribeButton.width()), (int) (cell.ensureAudio().transcribeY + cell.transcribeButton.height()));
                 }
+                if (rect.isEmpty()) {
+                    rect.set(dp(12), dp(8), dp(48), dp(44));
+                }
                 info.setBoundsInParent(rect);
+                if (cell.accessibilityVirtualViewBounds.get(virtualViewId) == null || !cell.accessibilityVirtualViewBounds.get(virtualViewId).equals(rect)) {
+                    cell.accessibilityVirtualViewBounds.put(virtualViewId, new Rect(rect));
+                }
                 rect.offset(pos[0], pos[1]);
                 info.setBoundsInScreen(rect);
                 info.setClickable(true);
@@ -1106,6 +1167,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                     }
                 } else if (virtualViewId == TRANSCRIBE && cell.transcribeButton != null) {
                     cell.transcribeButton.onTap();
+                    cell.sendAccessibilityEventForVirtualView(virtualViewId, AccessibilityEvent.TYPE_VIEW_CLICKED);
                 }
             } else if (action == AccessibilityNodeInfo.ACTION_LONG_CLICK) {
                 ClickableSpan link = getLinkById(virtualViewId, virtualViewId >= LINK_CAPTION_IDS_START);

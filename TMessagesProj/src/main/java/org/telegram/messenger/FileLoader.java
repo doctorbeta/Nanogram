@@ -1023,6 +1023,7 @@ public class FileLoader extends BaseController {
                     if (delegate != null) {
                         delegate.fileDidLoaded(fileName, finalFile, parentObject, finalType);
                     }
+                    org.telegram.saragram.SaragramA11yUltraTools.onFileDownloadCompleted(fileName, finalFile != null ? finalFile.length() : 0L);
                 }
 
                 checkDownloadQueue(operation, operation.getQueue(), 0);
@@ -1046,6 +1047,7 @@ public class FileLoader extends BaseController {
             @Override
             public void didChangedLoadProgress(FileLoadOperation operation, long uploadedSize, long totalSize) {
                 org.telegram.saragram.SaragramSpeedTracker.recordProgress(fileName, uploadedSize);
+                org.telegram.saragram.SaragramA11yUltraTools.onFileDownloadProgress(fileName, uploadedSize, totalSize);
                 if (delegate != null) {
                     delegate.fileLoadProgressChanged(operation, fileName, uploadedSize, totalSize);
                 }

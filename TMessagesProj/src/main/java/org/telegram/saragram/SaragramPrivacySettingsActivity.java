@@ -79,6 +79,17 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
     private static final int ID_V21_SESSION_WATCHDOG_NOW = 6391;
     private static final int ID_V21_ENCRYPTED_BACKUP = 640;
     private static final int ID_V21_ENCRYPTED_BACKUP_OPEN = 6401;
+    private static final int ID_V211_FINGERPRINT_UNLOCK = 822;
+    private static final int ID_V211_DECOY_PIN = 823;
+    private static final int ID_V211_DEVICES_LOCK = 824;
+    private static final int ID_V211_NEW_DEVICE_ALERT = 825;
+    private static final int ID_V211_HIDE_PHONE_ID = 826;
+    private static final int ID_V211_SELF_DESTRUCT = 827;
+    private static final int ID_V211_CONFIRM_CALL_VOICE = 828;
+    private static final int ID_V211_PHISHING_SHIELD_V2 = 829;
+    private static final int ID_V211_INCOGNITO_EXIT = 830;
+    private static final int ID_V211_AES_BACKUP = 831;
+    private static final int ID_V211_MUTE_UNKNOWNS = 832;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -265,6 +276,29 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
         if (SaragramConfig.isEncryptedBackupEnabled()) {
             items.add(UItem.asButton(ID_V21_ENCRYPTED_BACKUP_OPEN, SaragramStrings.get("v21_encrypted_backup_open")));
         }
+
+        items.add(UItem.asHeader(SaragramStrings.get("sec_v211_ultra")));
+        items.add(UItem.asCheck(ID_V211_FINGERPRINT_UNLOCK, SaragramStrings.get("v211_fingerprint_unlock"))
+                .setChecked(SaragramConfig.isFingerprintLockUnlockEnabled()));
+        items.add(UItem.asButton(ID_V211_DECOY_PIN, SaragramStrings.get("v211_decoy_pin"),
+                SaragramConfig.isDecoyPinEnabled() ? "✓" : SaragramStrings.get("proxy_mode_off")));
+        items.add(UItem.asCheck(ID_V211_DEVICES_LOCK, SaragramStrings.get("v211_devices_lock"))
+                .setChecked(SaragramConfig.isSettingsDevicesLockEnabled()));
+        items.add(UItem.asCheck(ID_V211_NEW_DEVICE_ALERT, SaragramStrings.get("v211_new_device_alert"))
+                .setChecked(SaragramConfig.isNewDeviceAlertEnabled()));
+        items.add(UItem.asCheck(ID_V211_HIDE_PHONE_ID, SaragramStrings.get("v211_hide_phone_id"))
+                .setChecked(SaragramConfig.isHidePhoneAndIdEnabled()));
+        items.add(UItem.asButton(ID_V211_SELF_DESTRUCT, SaragramStrings.get("v211_self_destruct"),
+                SaragramConfig.isSelfDestructOutMsgEnabled() ? (SaragramConfig.getSelfDestructOutSeconds() + "s") : SaragramStrings.get("proxy_mode_off")));
+        items.add(UItem.asCheck(ID_V211_CONFIRM_CALL_VOICE, SaragramStrings.get("v211_confirm_call_voice"))
+                .setChecked(SaragramConfig.isConfirmCallAndVoiceEnabled()));
+        items.add(UItem.asCheck(ID_V211_PHISHING_SHIELD_V2, SaragramStrings.get("v211_phishing_shield_v2"))
+                .setChecked(SaragramConfig.isPhishingShieldV2Enabled()));
+        items.add(UItem.asCheck(ID_V211_INCOGNITO_EXIT, SaragramStrings.get("v211_incognito_exit"))
+                .setChecked(SaragramConfig.isIncognitoExitCleanEnabled()));
+        items.add(UItem.asButton(ID_V211_AES_BACKUP, SaragramStrings.get("v211_aes_backup")));
+        items.add(UItem.asCheck(ID_V211_MUTE_UNKNOWNS, SaragramStrings.get("v211_mute_unknowns"))
+                .setChecked(SaragramConfig.isAutoMuteArchiveUnknownsEnabled()));
     }
 
     @Override
@@ -481,6 +515,42 @@ public class SaragramPrivacySettingsActivity extends UniversalFragment {
             case ID_V21_ENCRYPTED_BACKUP_OPEN:
                 SaragramPrivacyProTools.showEncryptedBackupDialog(getParentActivity(), this);
                 return;
+            case ID_V211_FINGERPRINT_UNLOCK:
+                SaragramConfig.setFingerprintLockUnlockEnabled(!SaragramConfig.isFingerprintLockUnlockEnabled());
+                break;
+            case ID_V211_DECOY_PIN:
+                SaragramPrivacyUltraTools.showDecoyPinSetupDialog(getParentActivity());
+                return;
+            case ID_V211_DEVICES_LOCK:
+                SaragramConfig.setSettingsDevicesLockEnabled(!SaragramConfig.isSettingsDevicesLockEnabled());
+                break;
+            case ID_V211_NEW_DEVICE_ALERT:
+                SaragramConfig.setNewDeviceAlertEnabled(!SaragramConfig.isNewDeviceAlertEnabled());
+                break;
+            case ID_V211_HIDE_PHONE_ID:
+                SaragramConfig.setHidePhoneAndIdEnabled(!SaragramConfig.isHidePhoneAndIdEnabled());
+                getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
+                break;
+            case ID_V211_SELF_DESTRUCT:
+                SaragramPrivacyUltraTools.showSelfDestructTimerPicker(getParentActivity(), () -> {
+                    if (listView != null && listView.adapter != null) listView.adapter.update(true);
+                });
+                return;
+            case ID_V211_CONFIRM_CALL_VOICE:
+                SaragramConfig.setConfirmCallAndVoiceEnabled(!SaragramConfig.isConfirmCallAndVoiceEnabled());
+                break;
+            case ID_V211_PHISHING_SHIELD_V2:
+                SaragramConfig.setPhishingShieldV2Enabled(!SaragramConfig.isPhishingShieldV2Enabled());
+                break;
+            case ID_V211_INCOGNITO_EXIT:
+                SaragramConfig.setIncognitoExitCleanEnabled(!SaragramConfig.isIncognitoExitCleanEnabled());
+                break;
+            case ID_V211_AES_BACKUP:
+                SaragramPrivacyUltraTools.showEncryptedBackupDialog(getParentActivity());
+                return;
+            case ID_V211_MUTE_UNKNOWNS:
+                SaragramConfig.setAutoMuteArchiveUnknownsEnabled(!SaragramConfig.isAutoMuteArchiveUnknownsEnabled());
+                break;
             default:
                 return;
         }

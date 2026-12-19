@@ -61,6 +61,18 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
     private static final int ID_V21_SMART_HAPTICS = 629;
     private static final int ID_V21_CLEAN_SR_CHAT = 630;
 
+    private static final int ID_V211_HIDE_CHAT_TYPE_PREFIX = 811;
+    private static final int ID_V211_SWIPE_LINK_NODES = 812;
+    private static final int ID_V211_CONN_STATE = 813;
+    private static final int ID_V211_PITCH_BEEP = 814;
+    private static final int ID_V211_AUTO_READ_QUEUE = 815;
+    private static final int ID_V211_CHAT_VOICE_SEARCH = 816;
+    private static final int ID_V211_PEER_STATUS = 817;
+    private static final int ID_V211_FA_REACTIONS = 818;
+    private static final int ID_V211_NAV_HAPTICS = 819;
+    private static final int ID_V211_QUICK_JUMP = 820;
+    private static final int ID_V211_STICKER_DESC = 821;
+
     @Override
     protected boolean useSimpleActionBar() {
         return true;
@@ -91,10 +103,7 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
     }
 
     private String getReadOrderLabel() {
-        int m = SaragramConfig.getA11yReadOrder();
-        if (m == 1) return SaragramStrings.get("a11y_order_text_first");
-        if (m == 2) return SaragramStrings.get("a11y_order_time_first");
-        return SaragramStrings.get("a11y_order_default");
+        return SaragramA11yUltraTools.getReadOrderLabel(SaragramConfig.getA11yReadOrder());
     }
 
     private String getVolKeysLabel() {
@@ -189,6 +198,30 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isSmartHapticPatternsEnabled()));
         items.add(UItem.asCheck(ID_V21_CLEAN_SR_CHAT, SaragramStrings.get("v21_clean_sr_chat"))
                 .setChecked(SaragramConfig.isCleanScreenReaderChatEnabled()));
+
+        items.add(UItem.asHeader(SaragramStrings.get("sec_v211_ultra")));
+        items.add(UItem.asCheck(ID_V211_HIDE_CHAT_TYPE_PREFIX, SaragramStrings.get("v211_hide_chat_type_prefix"))
+                .setChecked(SaragramConfig.isHideChatTypePrefixEnabled()));
+        items.add(UItem.asCheck(ID_V211_SWIPE_LINK_NODES, SaragramStrings.get("v211_swipe_link_nodes"))
+                .setChecked(SaragramConfig.isSwipeLinkNodesEnabled()));
+        items.add(UItem.asCheck(ID_V211_CONN_STATE, SaragramStrings.get("v211_conn_state"))
+                .setChecked(SaragramConfig.isAnnounceConnStateEnabled()));
+        items.add(UItem.asCheck(ID_V211_PITCH_BEEP, SaragramStrings.get("v211_pitch_beep"))
+                .setChecked(SaragramConfig.isProgressPitchBeepEnabled()));
+        items.add(UItem.asCheck(ID_V211_AUTO_READ_QUEUE, SaragramStrings.get("v211_auto_read_queue"))
+                .setChecked(SaragramConfig.isAutoReadIncomingQueueEnabled()));
+        items.add(UItem.asCheck(ID_V211_CHAT_VOICE_SEARCH, SaragramStrings.get("v211_chat_voice_search"))
+                .setChecked(SaragramConfig.isInChatVoiceSearchEnabled()));
+        items.add(UItem.asCheck(ID_V211_PEER_STATUS, SaragramStrings.get("v211_peer_status"))
+                .setChecked(SaragramConfig.isAnnouncePeerLiveStatusEnabled()));
+        items.add(UItem.asCheck(ID_V211_FA_REACTIONS, SaragramStrings.get("v211_fa_reactions"))
+                .setChecked(SaragramConfig.isPersianReactionReadoutEnabled()));
+        items.add(UItem.asCheck(ID_V211_NAV_HAPTICS, SaragramStrings.get("v211_nav_haptics"))
+                .setChecked(SaragramConfig.isSmartNavHapticsEnabled()));
+        items.add(UItem.asCheck(ID_V211_QUICK_JUMP, SaragramStrings.get("v211_quick_jump"))
+                .setChecked(SaragramConfig.isQuickJumpUnreadPinEnabled()));
+        items.add(UItem.asCheck(ID_V211_STICKER_DESC, SaragramStrings.get("v211_sticker_desc"))
+                .setChecked(SaragramConfig.isStickerPackDescribeEnabled()));
         items.add(UItem.asShadow(SaragramStrings.get("sec_accessibility_info")));
     }
 
@@ -209,14 +242,16 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
             case ID_READ_ORDER:
                 if (getParentActivity() != null) {
                     CharSequence[] opts = {
-                            SaragramStrings.get("a11y_order_default"),
-                            SaragramStrings.get("a11y_order_text_first"),
-                            SaragramStrings.get("a11y_order_time_first")
+                            SaragramA11yUltraTools.getReadOrderLabel(0),
+                            SaragramA11yUltraTools.getReadOrderLabel(1),
+                            SaragramA11yUltraTools.getReadOrderLabel(2),
+                            SaragramA11yUltraTools.getReadOrderLabel(3),
+                            SaragramA11yUltraTools.getReadOrderLabel(4),
+                            SaragramA11yUltraTools.getReadOrderLabel(5)
                     };
                     new AlertDialog.Builder(getParentActivity()).setTitle(SaragramStrings.get("a11y_read_order"))
                             .setItems(opts, (d, w) -> {
                                 SaragramConfig.setA11yReadOrder(w);
-                                SaragramConfig.bumpAccessibilityVersion();
                                 listView.adapter.update(true);
                             }).show();
                 }
@@ -353,6 +388,40 @@ public class SaragramAccessibilitySettingsActivity extends UniversalFragment {
             case ID_V21_CLEAN_SR_CHAT:
                 SaragramConfig.setCleanScreenReaderChatEnabled(!SaragramConfig.isCleanScreenReaderChatEnabled());
                 SaragramConfig.bumpAccessibilityVersion();
+                break;
+            case ID_V211_HIDE_CHAT_TYPE_PREFIX:
+                SaragramConfig.setHideChatTypePrefixEnabled(!SaragramConfig.isHideChatTypePrefixEnabled());
+                getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
+                break;
+            case ID_V211_SWIPE_LINK_NODES:
+                SaragramConfig.setSwipeLinkNodesEnabled(!SaragramConfig.isSwipeLinkNodesEnabled());
+                break;
+            case ID_V211_CONN_STATE:
+                SaragramConfig.setAnnounceConnStateEnabled(!SaragramConfig.isAnnounceConnStateEnabled());
+                break;
+            case ID_V211_PITCH_BEEP:
+                SaragramConfig.setProgressPitchBeepEnabled(!SaragramConfig.isProgressPitchBeepEnabled());
+                break;
+            case ID_V211_AUTO_READ_QUEUE:
+                SaragramConfig.setAutoReadIncomingQueueEnabled(!SaragramConfig.isAutoReadIncomingQueueEnabled());
+                break;
+            case ID_V211_CHAT_VOICE_SEARCH:
+                SaragramConfig.setInChatVoiceSearchEnabled(!SaragramConfig.isInChatVoiceSearchEnabled());
+                break;
+            case ID_V211_PEER_STATUS:
+                SaragramConfig.setAnnouncePeerLiveStatusEnabled(!SaragramConfig.isAnnouncePeerLiveStatusEnabled());
+                break;
+            case ID_V211_FA_REACTIONS:
+                SaragramConfig.setPersianReactionReadoutEnabled(!SaragramConfig.isPersianReactionReadoutEnabled());
+                break;
+            case ID_V211_NAV_HAPTICS:
+                SaragramConfig.setSmartNavHapticsEnabled(!SaragramConfig.isSmartNavHapticsEnabled());
+                break;
+            case ID_V211_QUICK_JUMP:
+                SaragramConfig.setQuickJumpUnreadPinEnabled(!SaragramConfig.isQuickJumpUnreadPinEnabled());
+                break;
+            case ID_V211_STICKER_DESC:
+                SaragramConfig.setStickerPackDescribeEnabled(!SaragramConfig.isStickerPackDescribeEnabled());
                 break;
             default:
                 return;

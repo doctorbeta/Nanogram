@@ -6989,6 +6989,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     protected void onPause() {
         org.telegram.saragram.SaragramSecurityExtras.unregisterShakeDetector();
         org.telegram.saragram.SaragramPrivacyProTools.markUserInteraction();
+        org.telegram.saragram.SaragramPrivacyUltraTools.onAppExitOrBackgroundClean();
         super.onPause();
         org.telegram.saragram.SaragramChatLockManager.lockAllSessions();
         isResumed = false;

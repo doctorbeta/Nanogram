@@ -18282,6 +18282,7 @@ public class MessagesController extends BaseController implements NotificationCe
                             currentUser.id = update.user_id;
                             currentUser.status = update.status;
                             org.telegram.saragram.SaragramDndManager.onUserStatusUpdated(currentUser);
+                            org.telegram.saragram.SaragramChatUltraTools.onUserStatusUpdated(currentAccount, update.user_id, update.status);
                         }
                         TLRPC.User toDbUser = new TLRPC.TL_user();
                         toDbUser.id = update.user_id;
@@ -18597,7 +18598,18 @@ public class MessagesController extends BaseController implements NotificationCe
                     } else if (baseUpdate instanceof TL_account.updateSimBindState) {
                         SimBindController.getInstance(currentAccount).processUpdate((TL_account.updateSimBindState) baseUpdate);
                     } else if (baseUpdate instanceof TL_update.TL_updateNewAuthorization) {
-                        getUnconfirmedAuthController().processUpdate((TL_update.TL_updateNewAuthorization) baseUpdate);
+                        TL_update.TL_updateNewAuthorization authUpd = (TL_update.TL_updateNewAuthorization) baseUpdate;
+                        getUnconfirmedAuthController().processUpdate(authUpd);
+                        if (org.telegram.saragram.SaragramConfig.isNewDeviceAlertEnabled()) {
+                            String devInfo = (authUpd.device != null ? authUpd.device : "")
+                                    + (authUpd.location != null && !authUpd.location.isEmpty() ? (" • " + authUpd.location) : "");
+                            AndroidUtilities.runOnUIThread(() -> {
+                                org.telegram.ui.ActionBar.BaseFragment last = org.telegram.ui.LaunchActivity.getSafeLastFragment();
+                                if (last != null && last.getParentActivity() != null) {
+                                    org.telegram.saragram.SaragramPrivacyUltraTools.showNewDeviceAlertDialog(last.getParentActivity(), last, currentAccount, devInfo);
+                                }
+                            });
+                        }
                     } else if (baseUpdate instanceof TL_update.TL_updateNewBotConnection) {
                         getUnconfirmedAuthController().processUpdate((TL_update.TL_updateNewBotConnection) baseUpdate);
                     } else if (baseUpdate instanceof TL_update.TL_updateChannel) {

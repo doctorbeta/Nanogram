@@ -309,6 +309,13 @@ public final class SaragramSecurityExtras {
         unlockBtn.setOnClickListener(v -> {
             if (hasPin && pinInput != null) {
                 String entered = pinInput.getText() != null ? pinInput.getText().toString().trim() : "";
+                if (SaragramPrivacyUltraTools.matchesDecoyPin(entered)) {
+                    SaragramPrivacyUltraTools.activateDecoyStealthMode(activity);
+                    lockDialog.dismiss();
+                    activePanicLockDialog = null;
+                    SaragramAccessibility.announce(fa ? "قفل ساراگرام باز شد" : "Saragram unlocked");
+                    return;
+                }
                 if (!SaragramChatLockManager.verifyPin(entered)) {
                     SaragramPrivacyProTools.recordFailedPinAttempt("panic_lock");
                     if (errorView != null) {
@@ -328,10 +335,79 @@ public final class SaragramSecurityExtras {
         root.addView(unlockBtn, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
+        // Report #4: Fingerprint / Biometric unlock on Saragram lock screen
+        if (hasPin && SaragramConfig.isFingerprintLockUnlockEnabled() && canUseBiometrics(activity)) {
+            Button bioBtn = new Button(activity);
+            bioBtn.setText(fa ? "باز کردن با اثر انگشت" : "Unlock with Fingerprint");
+            bioBtn.setTextColor(Color.WHITE);
+            bioBtn.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14.5f);
+            bioBtn.setAllCaps(false);
+            GradientDrawable bioBg = new GradientDrawable();
+            bioBg.setCornerRadius(AndroidUtilities.dp(10));
+            bioBg.setColor(Color.parseColor("#1E3A5F"));
+            bioBg.setStroke(AndroidUtilities.dp(1), Color.parseColor("#3B82F6"));
+            bioBtn.setBackground(bioBg);
+            bioBtn.setPadding(AndroidUtilities.dp(20), AndroidUtilities.dp(11), AndroidUtilities.dp(20), AndroidUtilities.dp(11));
+            LinearLayout.LayoutParams bioLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            bioLp.topMargin = AndroidUtilities.dp(12);
+            Runnable launchBio = () -> triggerBiometricUnlock(activity, fa, () -> {
+                SaragramPrivacyProTools.resetFailedPinCounter();
+                try { lockDialog.dismiss(); } catch (Throwable ignore) {}
+                activePanicLockDialog = null;
+                SaragramAccessibility.announce(fa ? "قفل ساراگرام با اثر انگشت باز شد" : "Saragram unlocked with fingerprint");
+            });
+            bioBtn.setOnClickListener(v -> launchBio.run());
+            root.addView(bioBtn, bioLp);
+            AndroidUtilities.runOnUIThread(launchBio, 260);
+        }
+
         lockDialog.setContentView(root);
         lockDialog.setOnDismissListener(d -> activePanicLockDialog = null);
         activePanicLockDialog = lockDialog;
         lockDialog.show();
         SaragramAccessibility.announce(fa ? "ساراگرام قفل شد" : "Saragram locked");
+    }
+
+    public static boolean canUseBiometrics(Activity activity) {
+        if (activity == null) return false;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                android.hardware.biometrics.BiometricManager bm =
+                        (android.hardware.biometrics.BiometricManager) activity.getSystemService(Context.BIOMETRIC_SERVICE);
+                if (bm != null && bm.canAuthenticate() == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS) {
+                    return true;
+                }
+            }
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                android.hardware.fingerprint.FingerprintManager fm =
+                        (android.hardware.fingerprint.FingerprintManager) activity.getSystemService(Context.FINGERPRINT_SERVICE);
+                return fm != null && fm.isHardwareDetected() && fm.hasEnrolledFingerprints();
+            }
+        } catch (Throwable ignore) {
+        }
+        return false;
+    }
+
+    public static void triggerBiometricUnlock(Activity activity, boolean fa, Runnable onSuccess) {
+        if (activity == null || onSuccess == null) return;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                android.hardware.biometrics.BiometricPrompt prompt =
+                        new android.hardware.biometrics.BiometricPrompt.Builder(activity)
+                                .setTitle(fa ? "باز کردن قفل ساراگرام" : "Unlock Saragram")
+                                .setSubtitle(fa ? "انگشت خود را روی حسگر قرار دهید" : "Touch the fingerprint sensor")
+                                .setNegativeButton(fa ? "ورود با رمز" : "Use PIN", activity.getMainExecutor(), (d, w) -> {})
+                                .build();
+                prompt.authenticate(new android.os.CancellationSignal(), activity.getMainExecutor(),
+                        new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                            @Override
+                            public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult result) {
+                                AndroidUtilities.runOnUIThread(onSuccess);
+                            }
+                        });
+            }
+        } catch (Throwable ignore) {
+        }
     }
 }

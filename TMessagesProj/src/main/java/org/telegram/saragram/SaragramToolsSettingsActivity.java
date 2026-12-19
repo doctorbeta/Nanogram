@@ -45,6 +45,12 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
     private static final int ID_V21_STORAGE_ANALYZER_NOW = 6421;
     private static final int ID_V21_SOCIAL_DOWNLOADER = 653;
     private static final int ID_V21_SOCIAL_DOWNLOADER_OPEN = 6531;
+    private static final int ID_V211_WATERMARK = 845;
+    private static final int ID_V211_DEL_ACC_CLEANER = 846;
+    private static final int ID_V211_UNIFIED_INBOX = 847;
+    private static final int ID_V211_JALALI_POMODORO = 851;
+    private static final int ID_V211_QR_STUDIO = 852;
+    private static final int ID_V211_EXPORT_CSV = 853;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -115,6 +121,15 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
         if (SaragramConfig.isSocialDownloaderEnabled()) {
             items.add(UItem.asButton(ID_V21_SOCIAL_DOWNLOADER_OPEN, SaragramStrings.get("v21_social_downloader_open")));
         }
+
+        items.add(UItem.asHeader(SaragramStrings.get("sec_v211_ultra")));
+        items.add(UItem.asButton(ID_V211_WATERMARK, SaragramStrings.get("v211_watermark"),
+                SaragramConfig.isPhotoWatermarkEnabled() ? SaragramConfig.getPhotoWatermarkText() : SaragramStrings.get("proxy_mode_off")));
+        items.add(UItem.asButton(ID_V211_DEL_ACC_CLEANER, SaragramStrings.get("v211_del_acc_cleaner")));
+        items.add(UItem.asButton(ID_V211_UNIFIED_INBOX, SaragramStrings.get("v211_unified_inbox")));
+        items.add(UItem.asButton(ID_V211_JALALI_POMODORO, SaragramStrings.get("v211_jalali_pomodoro")));
+        items.add(UItem.asButton(ID_V211_QR_STUDIO, SaragramStrings.get("v211_qr_studio")));
+        items.add(UItem.asButton(ID_V211_EXPORT_CSV, SaragramStrings.get("v211_export_csv")));
     }
 
     @Override
@@ -147,6 +162,12 @@ public class SaragramToolsSettingsActivity extends UniversalFragment {
             case ID_V21_STORAGE_ANALYZER_NOW: SaragramNetworkProTools.showStorageAnalyzerDialog(getParentActivity(), this); return;
             case ID_V21_SOCIAL_DOWNLOADER: SaragramConfig.setSocialDownloaderEnabled(!SaragramConfig.isSocialDownloaderEnabled()); refresh(); return;
             case ID_V21_SOCIAL_DOWNLOADER_OPEN: SaragramSocialDownloader.showDownloaderDialog(getParentActivity(), this, currentAccount, 0L, ""); return;
+            case ID_V211_WATERMARK: SaragramPowerUltraTools.showWatermarkConfigDialog(getParentActivity(), this::refresh); return;
+            case ID_V211_DEL_ACC_CLEANER: SaragramPowerUltraTools.showDeletedAccountsCleanerDialog(getParentActivity(), currentAccount); return;
+            case ID_V211_UNIFIED_INBOX: SaragramPowerUltraTools.showUnifiedInboxDialog(this); return;
+            case ID_V211_JALALI_POMODORO: SaragramPowerUltraTools.showJalaliEventsAndPomodoroDialog(getParentActivity()); return;
+            case ID_V211_QR_STUDIO: SaragramPowerUltraTools.showQrStudioDialog(getParentActivity(), this, currentAccount); return;
+            case ID_V211_EXPORT_CSV: SaragramPowerUltraTools.showExportDataDialog(getParentActivity(), currentAccount); return;
             default: return;
         }
     }

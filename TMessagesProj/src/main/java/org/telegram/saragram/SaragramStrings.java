@@ -1065,6 +1065,72 @@ public final class SaragramStrings {
         put("v21_fancy_text", "زیبانویس پیام در منوی سه‌نقطه چت (فارسی و انگلیسی)", "Fancy Text Styler in Chat Menu");
         put("v21_social_downloader", "دانلودر یوتیوب، اینستاگرام و شبکه‌های اجتماعی", "YouTube, Instagram & Social Downloader");
         put("v21_social_downloader_open", "باز کردن دانلودر شبکه‌های اجتماعی", "Open Social Media Downloader");
+
+        // v2.1.1 User Requests & 50 Ultra Features (strictly opt-in, default OFF)
+        put("sec_v211_ultra", "امکانات جدید نسخه ۲.۱.۱ (اختیاری)", "New in Saragram 2.1.1 (Opt-In)");
+        put("close", "بستن", "Close");
+        put("v211_my_created_chats", "گروه‌ها و کانال‌های من", "My Groups & Channels");
+        put("v211_fingerprint_unlock", "باز کردن قفل ساراگرام با اثر انگشت", "Unlock Saragram Lock with Fingerprint");
+        put("v211_hide_chat_type_prefix", "حذف پیشوند «کانال» و «گروه» از خوانش صفحه‌خوان", "Hide 'Channel' & 'Group' Prefix in Screen Reader");
+        put("v211_swipe_link_nodes", "جداسازی لینک‌ها و هشتگ‌ها با سوایپ مستقل (دو ضربه = باز کردن)", "Swipeable Virtual Nodes for Links & Hashtags");
+        put("v211_dl_done_beep", "پخش بوق کوتاه هنگام تکمیل دانلود فایل", "Play Short Beep When Download Completes");
+
+        put("v211_online_watch", "خبر آنلاین شدن مخاطب به همراه پیام آماده", "Contact Online Alert with Ready Message");
+        put("v211_unread_filter", "دکمه فیلتر سریع خوانده‌نشده‌ها و منشن‌ها در جست‌وجو", "One-Tap Unread & Mentions Filter Button");
+        put("v211_cross_group_search", "جست‌وجوی پیام‌های یک کاربر در گروه‌های مشترک", "Search User History Across Shared Groups");
+        put("v211_edit_history", "ثبت محلی تاریخچه ویرایش‌های پیام (قبل و بعد)", "Local Message Edit History (Before / After)");
+        put("v211_saved_tabs", "دسته‌بندی پیام‌های ذخیره‌شده (متن، لینک، ویس، فایل، عکس)", "Categorized Saved Messages Tabs");
+        put("v211_snippets", "میانبرهای متنی سریع (/card ← متن کامل)", "Quick Text Snippets (/card Expansion)");
+        put("v211_snippets_manage", "مدیریت میانبرهای متنی سریع", "Manage Quick Text Snippets");
+        put("v211_auto_archive_ch", "آرشیو خودکار کانال‌های بی‌صدا و غیرفعال", "Auto-Archive Stale Muted Channels");
+        put("v211_auto_archive_run", "اجرای آرشیو کانال‌های غیرفعال اکنون", "Archive Inactive Muted Channels Now");
+        put("v211_per_chat_cache", "نمایش حجم و پاک‌سازی کش اختصاصی هر چت", "Per-Chat Cache Size & 1-Tap Clean");
+        put("v211_finglish_conv", "تبدیل فینگلیش به فارسی در منوی چت", "Finglish to Persian Converter");
+        put("v211_post_summarizer", "خلاصه‌ساز آفلاین ۳ خطی پست‌های طولانی", "Offline 3-Line Long Post Summarizer");
+
+        put("v211_conn_state", "اعلام صوتی تغییر وضعیت اینترنت و پروکسی", "Announce Network & Proxy State Changes");
+        put("v211_pitch_beep", "بوق پلکانی درصد پیشرفت دانلود (شبیه NVDA)", "Stepped Pitch Progress Beep (220-1760Hz)");
+        put("v211_auto_read_queue", "صف خواندن خودکار پیام‌های جدید بدون قطع پیام قبلی", "Non-Interrupting Incoming Message Read Queue");
+        put("v211_chat_voice_search", "جست‌وجوی صوتی مستقیم داخل چت و کانال", "In-Chat Direct Voice Search");
+        put("v211_peer_status", "اعلام صوتی آنلاین شدن، تایپ یا ضبط ویس مخاطب در چت باز", "Speak Peer Online / Typing Status in Open Chat");
+        put("v211_fa_reactions", "خوانش دقیق و تفکیک‌شده ری‌اکشن‌ها به فارسی", "Persian Itemized Reaction Readout");
+        put("v211_nav_haptics", "ویبره متمایز برای پیام خودی، مخاطب و ابتدا/انتهای چت", "Distinct Navigation & Edge Haptics");
+        put("v211_quick_jump", "پرش سریع به اولین پیام خوانده‌نشده و پیام‌های سنجاق‌شده", "Quick Jump to First Unread / Pinned");
+        put("v211_sticker_desc", "توصیف خودکار استیکر و گیف با نام پک و ایموجی", "Auto-Describe Sticker & GIF Pack / Emoji");
+
+        put("v211_decoy_pin", "تنظیم رمز نمایشی (Decoy PIN) برای حالت مخفی", "Setup Decoy PIN (Stealth Unlock)");
+        put("v211_devices_lock", "قفل اختصاصی بخش نشست‌های فعال (Devices)", "Lock Active Sessions (Devices) Behind PIN");
+        put("v211_new_device_alert", "هشدار فوری ورود دستگاه جدید + دکمه قطع سریع نشست", "Instant Alert on New Device Login");
+        put("v211_hide_phone_id", "مخفی کردن شماره تلفن و آیدی در تنظیمات و منو", "Hide Phone Number & Username in Settings");
+        put("v211_self_destruct", "تایمر حذف خودکار پیام‌های ارسالی", "Outgoing Message Self-Destruct Timer");
+        put("v211_confirm_call_voice", "تایید دومرحله‌ای قبل از تماس، ویس و استیکر", "2-Step Confirm Before Call / Voice / Sticker");
+        put("v211_phishing_shield_v2", "سپر ضد فیشینگ بانکی و شاپرک ایرانی", "Iranian Banking & Shaparak Phishing Shield");
+        put("v211_incognito_exit", "پاک‌سازی خودکار کش موقت و سابقه جست‌وجو هنگام خروج", "Incognito Exit Auto-Clear Cache & Search");
+        put("v211_aes_backup", "پشتیبان رمزنگاری‌شده AES-256 با رمز عبور دلخواه", "AES-256 Password-Encrypted Settings Backup");
+        put("v211_mute_unknowns", "بی‌صدا و آرشیو خودکار پیام پی‌وی‌های ناشناس", "Auto-Mute & Archive Unknown Private Senders");
+
+        put("v211_vid_to_audio", "استخراج سریع صدا از ویدیو به M4A", "1-Tap Video to M4A Audio Extractor");
+        put("v211_indep_pitch", "کنترل مستقل زیر و بمی صدا (Pitch)", "Independent Audio Playback Pitch Control");
+        put("v211_ch_music_player", "پلیر موزیک پیوسته کانال (پخش همه و تصادفی)", "Continuous Channel Music Player");
+        put("v211_media_compress", "فشرده‌ساز هوشمند عکس با انتخاب کیفیت هدف", "Smart Photo Compressor with Quality Target");
+        put("v211_photo_sticker", "ساخت استیکر ۵۱۲×۵۱۲ WebP از عکس با یک لمس", "1-Tap Photo to 512x512 WebP Sticker");
+        put("v211_voice_round_conv", "تبدیل ویدیومسیج گرد به فایل صوتی", "Convert Round Video to Audio");
+        put("v211_mic_source", "انتخاب دستی منبع میکروفون ضبط صدا", "Manual Recording Microphone Source");
+        put("v211_voice_autogain", "تقویت خودکار ویس‌های کم‌صدا (تا ۱۵ دسی‌بل)", "Quiet Voice Auto-Gain Booster (+15 dB)");
+        put("v211_dl_queue_wifi", "صف دانلود شبانه و فقط وای‌فای", "Night / Wi-Fi-Only Download Queue");
+        put("v211_dl_queue_open", "مشاهده وضعیت صف دانلود شبانه / وای‌فای", "View Night / Wi-Fi Download Queue");
+        put("v211_mp3_tag_editor", "ویرایشگر تگ‌های MP3 (نام آهنگ، خواننده، آلبوم)", "MP3 ID3v2 Tag Editor");
+
+        put("v211_watermark", "واترمارک خودکار متن یا آیدی کانال روی عکس‌ها", "Auto Text / Channel Watermark on Photos");
+        put("v211_ch_post_queue", "صف زمان‌بندی انتشار پست‌های کانال (هر چند ساعت)", "Scheduled Channel Post Queue");
+        put("v211_del_acc_cleaner", "پاک‌سازی گروهی اکانت‌های حذف‌شده (Deleted Accounts)", "Deleted Accounts Bulk Cleaner");
+        put("v211_unified_inbox", "صندوق پیام یکپارچه همه اکانت‌ها", "Multi-Account Unified Inbox");
+        put("v211_jalali_pomodoro", "تقویم مناسبت‌های شمسی و تایمر تمرکز پومودورو", "Jalali Events Calendar & Pomodoro Timer");
+        put("v211_qr_studio", "استودیوی ساخت کد QR برای لینک، متن و پروفایل", "Built-in QR Code Studio");
+        put("v211_export_csv", "خروجی لیست مخاطبین، کانال‌ها و گروه‌ها (CSV)", "Export Contacts, Channels & Groups (CSV)");
+        put("v211_dialog_font_delta", "اندازه فونت مستقل لیست چت‌ها نسبت به داخل چت", "Independent Chat List Font Size");
+        put("v211_composer_buttons", "شخصی‌سازی دکمه‌های نوار پایین چت (هدیه/استیکر/ربات)", "Customize Bottom Chat Composer Buttons");
+        put("v211_ultra_lite", "حالت فوق‌سبک صرفه‌جویی اینترنت و باتری", "Ultra-Lite Data & Battery Saver Mode");
     }
 
     private SaragramStrings() {

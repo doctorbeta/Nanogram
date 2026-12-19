@@ -5690,12 +5690,14 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 }
                 sb.append(". ");
             } else if (chat != null) {
-                if (chat.broadcast) {
-                    sb.append(getString(R.string.AccDescrChannel));
-                } else {
-                    sb.append(getString(R.string.AccDescrGroup));
+                if (!org.telegram.saragram.SaragramConfig.isHideChatTypePrefixEnabled()) {
+                    if (chat.broadcast) {
+                        sb.append(getString(R.string.AccDescrChannel));
+                    } else {
+                        sb.append(getString(R.string.AccDescrGroup));
+                    }
+                    sb.append(". ");
                 }
-                sb.append(". ");
                 sb.append(chat.title);
                 sb.append(". ");
             }

@@ -93,6 +93,9 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
     private static final int ID_V21_LIVE_FONT_PREVIEW = 645;
     private static final int ID_V21_AUTO_DAY_NIGHT_AMOLED = 648;
     private static final int ID_V21_THEME_STUDIO = 651;
+    private static final int ID_V211_DIALOG_FONT_DELTA = 848;
+    private static final int ID_V211_COMPOSER_BUTTONS = 849;
+    private static final int ID_V211_ULTRA_LITE = 850;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -238,6 +241,15 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
                 .setChecked(SaragramConfig.isCleanTrackingLinks()));
         items.add(UItem.asCheck(ID_CONFIRM_EXTERNAL_LINKS, SaragramStrings.get("confirm_external_links"))
                 .setChecked(SaragramConfig.isConfirmExternalLinks()));
+
+        items.add(UItem.asHeader(SaragramStrings.get("sec_v211_ultra")));
+        int fDelta = SaragramConfig.getDialogListFontDeltaDp();
+        items.add(UItem.asButton(ID_V211_DIALOG_FONT_DELTA, SaragramStrings.get("v211_dialog_font_delta"),
+                fDelta == 0 ? SaragramStrings.get("font_default") : ((fDelta > 0 ? "+" : "") + fDelta)));
+        items.add(UItem.asButton(ID_V211_COMPOSER_BUTTONS, SaragramStrings.get("v211_composer_buttons"),
+                SaragramConfig.isCustomComposerButtonsEnabled() ? "✓" : SaragramStrings.get("proxy_mode_off")));
+        items.add(UItem.asCheck(ID_V211_ULTRA_LITE, SaragramStrings.get("v211_ultra_lite"))
+                .setChecked(SaragramConfig.isUltraLiteDataSaverEnabled()));
         items.add(UItem.asShadow(SaragramStrings.get("sec_links_info")));
     }
 
@@ -451,6 +463,22 @@ public class SaragramGeneralSettingsActivity extends UniversalFragment {
             case ID_V21_THEME_STUDIO:
                 presentFragment(new SaragramThemeSettingsActivity());
                 return;
+            case ID_V211_DIALOG_FONT_DELTA:
+                SaragramPowerUltraTools.showDialogFontDeltaDialog(getParentActivity(), () -> {
+                    getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                    if (listView != null && listView.adapter != null) listView.adapter.update(true);
+                });
+                return;
+            case ID_V211_COMPOSER_BUTTONS:
+                SaragramPowerUltraTools.showComposerButtonsDialog(getParentActivity(), () -> {
+                    getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                    if (listView != null && listView.adapter != null) listView.adapter.update(true);
+                });
+                return;
+            case ID_V211_ULTRA_LITE:
+                SaragramPowerUltraTools.applyUltraLitePreset(!SaragramConfig.isUltraLiteDataSaverEnabled());
+                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
+                break;
             default:
                 return;
         }

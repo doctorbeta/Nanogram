@@ -339,13 +339,25 @@ public final class SaragramConfig {
 
     public static int getProxyMode() {
         SharedPreferences p = getPrefs();
-        return p != null ? p.getInt(KEY_PROXY_MODE, PROXY_MODE_SMART) : PROXY_MODE_SMART;
+        return p != null ? p.getInt(KEY_PROXY_MODE, PROXY_MODE_OFF) : PROXY_MODE_OFF;
+    }
+
+    public static boolean hasExplicitProxyModeChoice() {
+        SharedPreferences p = getPrefs();
+        return p != null && p.getBoolean("proxy_mode_explicit_v211", false);
+    }
+
+    public static void setProxyModeInternalDefaultOff() {
+        SharedPreferences p = getPrefs();
+        if (p != null) {
+            p.edit().putInt(KEY_PROXY_MODE, PROXY_MODE_OFF).apply();
+        }
     }
 
     public static void setProxyMode(int mode) {
         SharedPreferences p = getPrefs();
         if (p != null) {
-            p.edit().putInt(KEY_PROXY_MODE, mode).apply();
+            p.edit().putInt(KEY_PROXY_MODE, mode).putBoolean("proxy_mode_explicit_v211", true).apply();
         }
     }
 
@@ -2637,9 +2649,13 @@ public final class SaragramConfig {
     public static boolean isPollVoteReaderEnabled() { return getBool("v2_a11y_poll_votes", true); }
     public static void setPollVoteReaderEnabled(boolean v) { setBool("v2_a11y_poll_votes", v); }
 
-    // 0 = Default (Sender -> Text -> Time), 1 = Text First (Text -> Sender -> Time), 2 = Time First
+    // 0 = Sender->Text->Time, 1 = Text->Sender->Time, 2 = Time->Sender->Text,
+    // 3 = Text->Time->Sender, 4 = Sender->Time->Text, 5 = Time->Text->Sender
     public static int getA11yReadOrder() { return getInt("v2_a11y_read_order", 0); }
-    public static void setA11yReadOrder(int v) { setInt("v2_a11y_read_order", Math.max(0, Math.min(2, v))); }
+    public static void setA11yReadOrder(int v) {
+        setInt("v2_a11y_read_order", Math.max(0, Math.min(5, v)));
+        bumpAccessibilityVersion();
+    }
 
     public static boolean isA11ySummarizeLinksHashtags() { return getBool("v2_a11y_summarize_links", false); }
     public static void setA11ySummarizeLinksHashtags(boolean v) { setBool("v2_a11y_summarize_links", v); }
@@ -2999,4 +3015,142 @@ public final class SaragramConfig {
     public static void setFancyTextEnabled(boolean v) { setBool("v21_fancy_text", v); }
     public static boolean isSocialDownloaderEnabled() { return getBool("v21_social_downloader", false); }
     public static void setSocialDownloaderEnabled(boolean v) { setBool("v21_social_downloader", v); }
+
+    // --- v2.1.1 User Requests & 48 Opt-In Ultra Features (ALL strictly default OFF) ---
+
+    // User Reports (#4-#8) & Accessibility/Media requests
+    public static boolean isFingerprintLockUnlockEnabled() { return getBool("v211_fingerprint_unlock", false); }
+    public static void setFingerprintLockUnlockEnabled(boolean v) { setBool("v211_fingerprint_unlock", v); }
+    public static boolean isHideChatTypePrefixEnabled() { return getBool("v211_hide_chat_type_prefix", false); }
+    public static void setHideChatTypePrefixEnabled(boolean v) { setBool("v211_hide_chat_type_prefix", v); bumpAccessibilityVersion(); }
+    public static boolean isSwipeLinkNodesEnabled() { return getBool("v211_swipe_link_nodes", false); }
+    public static void setSwipeLinkNodesEnabled(boolean v) { setBool("v211_swipe_link_nodes", v); bumpAccessibilityVersion(); }
+    public static boolean isDownloadCompleteBeepEnabled() { return getBool("v211_dl_done_beep", false); }
+    public static void setDownloadCompleteBeepEnabled(boolean v) { setBool("v211_dl_done_beep", v); }
+
+    // Category 1: Smart Chat (#1-#10)
+    public static boolean isOnlineWatchNotifyEnabled() { return getBool("v211_online_watch", false); }
+    public static void setOnlineWatchNotifyEnabled(boolean v) { setBool("v211_online_watch", v); }
+    public static boolean isUnreadMentionsFilterEnabled() { return getBool("v211_unread_filter", false); }
+    public static void setUnreadMentionsFilterEnabled(boolean v) { setBool("v211_unread_filter", v); }
+    public static boolean isCrossGroupUserSearchEnabled() { return getBool("v211_user_group_search", false); }
+    public static void setCrossGroupUserSearchEnabled(boolean v) { setBool("v211_user_group_search", v); }
+    public static boolean isLocalEditHistoryEnabled() { return getBool("v211_edit_history", false); }
+    public static void setLocalEditHistoryEnabled(boolean v) { setBool("v211_edit_history", v); }
+    public static boolean isSavedMsgTabsEnabled() { return getBool("v211_saved_tabs", false); }
+    public static void setSavedMsgTabsEnabled(boolean v) { setBool("v211_saved_tabs", v); }
+    public static boolean isTextSnippetsEnabled() { return getBool("v211_snippets", false); }
+    public static void setTextSnippetsEnabled(boolean v) { setBool("v211_snippets", v); }
+    public static boolean isAutoArchiveStaleChannelsEnabled() { return getBool("v211_auto_archive_ch", false); }
+    public static void setAutoArchiveStaleChannelsEnabled(boolean v) { setBool("v211_auto_archive_ch", v); }
+    public static int getAutoArchiveStaleDays() { return getInt("v211_auto_archive_days", 30); }
+    public static void setAutoArchiveStaleDays(int v) { setInt("v211_auto_archive_days", Math.max(7, Math.min(365, v))); }
+    public static boolean isPerChatCacheCleanEnabled() { return getBool("v211_chat_cache_clean", false); }
+    public static void setPerChatCacheCleanEnabled(boolean v) { setBool("v211_chat_cache_clean", v); }
+    public static boolean isFinglishConverterEnabled() { return getBool("v211_finglish_conv", false); }
+    public static void setFinglishConverterEnabled(boolean v) { setBool("v211_finglish_conv", v); }
+    public static boolean isLocalPostSummarizerEnabled() { return getBool("v211_post_summarizer", false); }
+    public static void setLocalPostSummarizerEnabled(boolean v) { setBool("v211_post_summarizer", v); }
+
+    // Category 2: TalkBack Accessibility (#11-#20)
+    public static boolean isAnnounceConnStateEnabled() { return getBool("v211_a11y_conn_state", false); }
+    public static void setAnnounceConnStateEnabled(boolean v) { setBool("v211_a11y_conn_state", v); }
+    public static boolean isProgressPitchBeepEnabled() { return getBool("v211_a11y_pitch_beep", false); }
+    public static void setProgressPitchBeepEnabled(boolean v) { setBool("v211_a11y_pitch_beep", v); }
+    public static boolean isAutoReadIncomingQueueEnabled() { return getBool("v211_a11y_auto_read_queue", false); }
+    public static void setAutoReadIncomingQueueEnabled(boolean v) { setBool("v211_a11y_auto_read_queue", v); }
+    public static boolean isInChatVoiceSearchEnabled() { return getBool("v211_a11y_chat_voice_search", false); }
+    public static void setInChatVoiceSearchEnabled(boolean v) { setBool("v211_a11y_chat_voice_search", v); }
+    public static boolean isAnnouncePeerLiveStatusEnabled() { return getBool("v211_a11y_peer_status", false); }
+    public static void setAnnouncePeerLiveStatusEnabled(boolean v) { setBool("v211_a11y_peer_status", v); }
+    public static boolean isPersianReactionReadoutEnabled() { return getBool("v211_a11y_fa_reactions", false); }
+    public static void setPersianReactionReadoutEnabled(boolean v) { setBool("v211_a11y_fa_reactions", v); bumpAccessibilityVersion(); }
+    public static boolean isSmartNavHapticsEnabled() { return getBool("v211_a11y_nav_haptics", false); }
+    public static void setSmartNavHapticsEnabled(boolean v) { setBool("v211_a11y_nav_haptics", v); }
+    public static boolean isQuickJumpUnreadPinEnabled() { return getBool("v211_a11y_quick_jump", false); }
+    public static void setQuickJumpUnreadPinEnabled(boolean v) { setBool("v211_a11y_quick_jump", v); }
+    public static boolean isStickerPackDescribeEnabled() { return getBool("v211_a11y_sticker_desc", false); }
+    public static void setStickerPackDescribeEnabled(boolean v) { setBool("v211_a11y_sticker_desc", v); bumpAccessibilityVersion(); }
+
+    // Category 3: Privacy & Security (#21-#30)
+    public static boolean isDecoyPinEnabled() { return getBool("v211_decoy_pin_on", false); }
+    public static void setDecoyPinEnabled(boolean v) { setBool("v211_decoy_pin_on", v); }
+    public static String getDecoyPinHash() { return getStr("v211_decoy_pin_hash", ""); }
+    public static void setDecoyPinHash(String v) { setStr("v211_decoy_pin_hash", v); }
+    public static boolean isSettingsDevicesLockEnabled() { return getBool("v211_devices_lock", false); }
+    public static void setSettingsDevicesLockEnabled(boolean v) { setBool("v211_devices_lock", v); }
+    public static boolean isNewDeviceAlertEnabled() { return getBool("v211_new_device_alert", false); }
+    public static void setNewDeviceAlertEnabled(boolean v) { setBool("v211_new_device_alert", v); }
+    public static boolean isHidePhoneAndIdEnabled() { return getBool("v211_hide_phone_id", false); }
+    public static void setHidePhoneAndIdEnabled(boolean v) { setBool("v211_hide_phone_id", v); }
+    public static boolean isSelfDestructOutMsgEnabled() { return getBool("v211_self_destruct_out", false); }
+    public static void setSelfDestructOutMsgEnabled(boolean v) { setBool("v211_self_destruct_out", v); }
+    public static int getSelfDestructOutSeconds() { return getInt("v211_self_destruct_sec", 60); }
+    public static void setSelfDestructOutSeconds(int v) { setInt("v211_self_destruct_sec", Math.max(10, Math.min(86400, v))); }
+    public static boolean isConfirmCallAndVoiceEnabled() { return getBool("v211_confirm_call_voice", false); }
+    public static void setConfirmCallAndVoiceEnabled(boolean v) { setBool("v211_confirm_call_voice", v); }
+    public static boolean isPhishingShieldV2Enabled() { return getBool("v211_phishing_shield", false); }
+    public static void setPhishingShieldV2Enabled(boolean v) { setBool("v211_phishing_shield", v); }
+    public static boolean isIncognitoExitCleanEnabled() { return getBool("v211_incognito_exit", false); }
+    public static void setIncognitoExitCleanEnabled(boolean v) { setBool("v211_incognito_exit", v); }
+    public static boolean isAesBackupPasswordEnabled() { return getBool("v211_aes_backup", false); }
+    public static void setAesBackupPasswordEnabled(boolean v) { setBool("v211_aes_backup", v); }
+    public static boolean isAutoMuteArchiveUnknownsEnabled() { return getBool("v211_mute_unknowns", false); }
+    public static void setAutoMuteArchiveUnknownsEnabled(boolean v) { setBool("v211_mute_unknowns", v); }
+
+    // Category 4: Media, Audio & Video (#31-#40)
+    public static boolean isVideoToAudioExtractEnabled() { return getBool("v211_vid_to_audio", false); }
+    public static void setVideoToAudioExtractEnabled(boolean v) { setBool("v211_vid_to_audio", v); }
+    public static boolean isIndependentSpeedPitchEnabled() { return getBool("v211_indep_pitch", false); }
+    public static void setIndependentSpeedPitchEnabled(boolean v) { setBool("v211_indep_pitch", v); }
+    public static float getPlaybackPitchFactor() { return getInt("v211_pitch_x100", 100) / 100f; }
+    public static void setPlaybackPitchFactor(float f) { setInt("v211_pitch_x100", Math.max(50, Math.min(200, Math.round(f * 100f)))); }
+    public static boolean isChannelMusicPlayerEnabled() { return getBool("v211_ch_music_player", false); }
+    public static void setChannelMusicPlayerEnabled(boolean v) { setBool("v211_ch_music_player", v); }
+    public static boolean isSmartMediaCompressorEnabled() { return getBool("v211_media_compress", false); }
+    public static void setSmartMediaCompressorEnabled(boolean v) { setBool("v211_media_compress", v); }
+    public static int getMediaCompressQuality() { return getInt("v211_compress_q", 72); }
+    public static void setMediaCompressQuality(int v) { setInt("v211_compress_q", Math.max(30, Math.min(95, v))); }
+    public static boolean isPhotoToStickerMakerEnabled() { return getBool("v211_photo_sticker", false); }
+    public static void setPhotoToStickerMakerEnabled(boolean v) { setBool("v211_photo_sticker", v); }
+    public static boolean isVoiceRoundConverterEnabled() { return getBool("v211_voice_round_conv", false); }
+    public static void setVoiceRoundConverterEnabled(boolean v) { setBool("v211_voice_round_conv", v); }
+    public static int getVoiceMicSourceMode() { return getInt("v211_mic_source", 0); } // 0=default,1=MIC,2=VOICE_RECOG,3=VOICE_COMM,4=CAMCORDER
+    public static void setVoiceMicSourceMode(int v) { setInt("v211_mic_source", Math.max(0, Math.min(4, v))); }
+    public static boolean isVoiceAutoGainBoostEnabled() { return getBool("v211_voice_autogain", false); }
+    public static void setVoiceAutoGainBoostEnabled(boolean v) { setBool("v211_voice_autogain", v); }
+    public static boolean isNightWifiDownloadQueueEnabled() { return getBool("v211_dl_queue_wifi", false); }
+    public static void setNightWifiDownloadQueueEnabled(boolean v) { setBool("v211_dl_queue_wifi", v); }
+    public static boolean isMp3TagEditorEnabled() { return getBool("v211_mp3_tag_editor", false); }
+    public static void setMp3TagEditorEnabled(boolean v) { setBool("v211_mp3_tag_editor", v); }
+
+    // Category 5: Channel/Group Management & Power Tools (#41-#50)
+    public static boolean isPhotoWatermarkEnabled() { return getBool("v211_photo_watermark", false); }
+    public static void setPhotoWatermarkEnabled(boolean v) { setBool("v211_photo_watermark", v); }
+    public static String getPhotoWatermarkText() { return getStr("v211_watermark_text", ""); }
+    public static void setPhotoWatermarkText(String v) { setStr("v211_watermark_text", v); }
+    public static boolean isChannelPostQueueEnabled() { return getBool("v211_ch_post_queue", false); }
+    public static void setChannelPostQueueEnabled(boolean v) { setBool("v211_ch_post_queue", v); }
+    public static boolean isDeletedAccountsCleanerEnabled() { return getBool("v211_del_acc_cleaner", false); }
+    public static void setDeletedAccountsCleanerEnabled(boolean v) { setBool("v211_del_acc_cleaner", v); }
+    public static boolean isUnifiedInboxEnabled() { return getBool("v211_unified_inbox", false); }
+    public static void setUnifiedInboxEnabled(boolean v) { setBool("v211_unified_inbox", v); }
+    public static boolean isJalaliEventsPomodoroEnabled() { return getBool("v211_jalali_pomodoro", false); }
+    public static void setJalaliEventsPomodoroEnabled(boolean v) { setBool("v211_jalali_pomodoro", v); }
+    public static boolean isQrStudioEnabled() { return getBool("v211_qr_studio", false); }
+    public static void setQrStudioEnabled(boolean v) { setBool("v211_qr_studio", v); }
+    public static boolean isContactsChannelsExportEnabled() { return getBool("v211_export_csv", false); }
+    public static void setContactsChannelsExportEnabled(boolean v) { setBool("v211_export_csv", v); }
+    public static int getDialogListFontDeltaDp() { return getInt("v211_dialog_font_delta", 0); } // -3..+6, 0=default
+    public static void setDialogListFontDeltaDp(int v) { setInt("v211_dialog_font_delta", Math.max(-3, Math.min(6, v))); }
+    public static boolean isCustomComposerButtonsEnabled() { return getBool("v211_custom_composer", false); }
+    public static void setCustomComposerButtonsEnabled(boolean v) { setBool("v211_custom_composer", v); }
+    public static boolean isHideComposerGiftButton() { return getBool("v211_hide_gift_btn", false); }
+    public static void setHideComposerGiftButton(boolean v) { setBool("v211_hide_gift_btn", v); }
+    public static boolean isHideComposerStickerButton() { return getBool("v211_hide_sticker_btn", false); }
+    public static void setHideComposerStickerButton(boolean v) { setBool("v211_hide_sticker_btn", v); }
+    public static boolean isHideComposerBotButton() { return getBool("v211_hide_bot_btn", false); }
+    public static void setHideComposerBotButton(boolean v) { setBool("v211_hide_bot_btn", v); }
+    public static boolean isUltraLiteDataSaverEnabled() { return getBool("v211_ultra_lite", false); }
+    public static void setUltraLiteDataSaverEnabled(boolean v) { setBool("v211_ultra_lite", v); }
 }

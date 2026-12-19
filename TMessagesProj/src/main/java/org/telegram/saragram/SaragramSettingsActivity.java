@@ -35,6 +35,7 @@ public class SaragramSettingsActivity extends UniversalFragment {
     private static final int ID_CAT_TOOLS = 7;
     private static final int ID_CAT_ACCESSIBILITY = 8;
     private static final int ID_CAT_ABOUT = 9;
+    private static final int ID_MY_CREATED_CHATS = 10;
     private static final int ID_SECRET_ADMIN = 99;
 
     private String searchQuery = "";
@@ -143,6 +144,7 @@ public class SaragramSettingsActivity extends UniversalFragment {
         }
 
         items.add(UItem.asHeader(SaragramStrings.get("sec_categories")));
+        items.add(UItem.asButton(ID_MY_CREATED_CHATS, SaragramStrings.get("v211_my_created_chats")));
         items.add(UItem.asButton(ID_CAT_PROXY, SaragramStrings.get("cat_proxy"), SaragramProxyManager.getCurrentSummary()));
         items.add(UItem.asButton(ID_CAT_APPEARANCE, SaragramStrings.get("cat_appearance")));
         int langCount = SaragramCustomLanguageManager.getActiveRulesCount();
@@ -191,6 +193,7 @@ public class SaragramSettingsActivity extends UniversalFragment {
             return;
         }
         switch (item.id) {
+            case ID_MY_CREATED_CHATS: presentFragment(new SaragramMyCreatedChatsActivity()); return;
             case ID_CAT_PROXY: presentFragment(new SaragramProxySettingsActivity()); return;
             case ID_CAT_APPEARANCE: presentFragment(new SaragramGeneralSettingsActivity()); return;
             case ID_CAT_CUSTOM_LANG: presentFragment(new SaragramCustomLanguageActivity()); return;

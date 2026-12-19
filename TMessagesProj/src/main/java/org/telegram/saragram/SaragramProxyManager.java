@@ -97,21 +97,22 @@ public final class SaragramProxyManager {
     private static final String KEY_CACHED_PROXIES = "cached_mtproto_v2";
     private static final int MAX_CACHED_PROXIES = 120;
 
-    private static final int MAX_CANDIDATES_TO_PING = 72;
-    private static final int MAX_SAVED_HEALTHY = 14;
-    private static final int MAX_POOL_SIZE = 16;
-    private static final int MAX_FAILOVER_ATTEMPTS = 8;
-    private static final long FAST_PING_PREFERRED_MS = 1600L;
-    private static final long MAX_ACCEPTABLE_PING_MS = 3800L;
-    private static final long PING_TIMEOUT_MS = 5200L;
+    private static final int MAX_CANDIDATES_TO_PING = 40;
+    private static final int MAX_MTPROTO_VERIFY = 3;
+    private static final int MAX_SAVED_HEALTHY = 5;
+    private static final int MAX_POOL_SIZE = 6;
+    private static final int MAX_FAILOVER_ATTEMPTS = 3;
+    private static final long FAST_PING_PREFERRED_MS = 1200L;
+    private static final long MAX_ACCEPTABLE_PING_MS = 2800L;
+    private static final long PING_TIMEOUT_MS = 4500L;
     private static final long FETCH_DEADLINE_MS = 6500L;
     private static final long TG_CHANNEL_FETCH_DEADLINE_MS = 5500L;
-    private static final long VERIFY_CONNECT_TIMEOUT_MS = 4000L;
-    private static final long SMART_WATCHDOG_DELAY_MS = 7000L;
-    private static final long ALWAYS_WATCHDOG_DELAY_MS = 4500L;
-    private static final long AUTO_RETRY_COOLDOWN_MS = 40_000L;
-    private static final long POOL_EXHAUSTED_COOLDOWN_MS = 30_000L;
-    private static final long BG_CHANNEL_HARVEST_INTERVAL_MS = 30L * 60_000L;
+    private static final long VERIFY_CONNECT_TIMEOUT_MS = 10000L;
+    private static final long SMART_WATCHDOG_DELAY_MS = 12000L;
+    private static final long ALWAYS_WATCHDOG_DELAY_MS = 8000L;
+    private static final long AUTO_RETRY_COOLDOWN_MS = 120_000L;
+    private static final long POOL_EXHAUSTED_COOLDOWN_MS = 90_000L;
+    private static final long BG_CHANNEL_HARVEST_INTERVAL_MS = 45L * 60_000L;
 
     private static final AtomicBoolean scanInProgress = new AtomicBoolean(false);
     private static final AtomicBoolean bgHarvestInProgress = new AtomicBoolean(false);
@@ -301,7 +302,39 @@ public final class SaragramProxyManager {
         }
     }
 
+    private static volatile boolean safeMigrationChecked = false;
+
+    public static void runSafeProxyMigrationOnce() {
+        if (safeMigrationChecked) {
+            return;
+        }
+        safeMigrationChecked = true;
+        try {
+            Context ctx = ApplicationLoader.applicationContext;
+            if (ctx == null) return;
+            SharedPreferences sp = ctx.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE);
+            if (sp.getBoolean("safe_proxy_migrated_v211", false)) {
+                return;
+            }
+            sp.edit().putBoolean("safe_proxy_migrated_v211", true).apply();
+            SharedConfig.loadProxyList();
+            if (SharedConfig.proxyRotationEnabled) {
+                SharedConfig.proxyRotationEnabled = false;
+                SharedConfig.saveConfig();
+            }
+            if (SharedConfig.proxyList.size() > MAX_POOL_SIZE) {
+                pruneUnavailableProxies(true);
+            }
+            // Reset implicit v2.0/v2.1 default smart-proxy mode to OFF so VPN users never hit parallel public proxies
+            if (!SaragramConfig.hasExplicitProxyModeChoice()) {
+                SaragramConfig.setProxyModeInternalDefaultOff();
+            }
+        } catch (Throwable ignore) {
+        }
+    }
+
     public static void onAppResume(int account) {
+        runSafeProxyMigrationOnce();
         int mode = SaragramConfig.getProxyMode();
         if (mode == SaragramConfig.PROXY_MODE_OFF) {
             return;
@@ -981,64 +1014,117 @@ public final class SaragramProxyManager {
         }
     }
 
+    private static long tcpConnectPingMs(String host, int port, int timeoutMs) {
+        if (TextUtils.isEmpty(host) || port <= 0) {
+            return -1L;
+        }
+        long start = SystemClock.elapsedRealtime();
+        try (java.net.Socket sock = new java.net.Socket()) {
+            sock.connect(new java.net.InetSocketAddress(host, port), timeoutMs);
+            return Math.max(1L, SystemClock.elapsedRealtime() - start);
+        } catch (Throwable ignore) {
+            return -1L;
+        }
+    }
+
     private static void pingAndVerifyBest(int account, List<ProxySettings> candidates, Set<String> channelKeys, boolean manual, StatusListener listener) {
-        final List<PingResult> healthy = Collections.synchronizedList(new ArrayList<>());
-        final AtomicInteger remaining = new AtomicInteger(candidates.size());
-        final AtomicBoolean finalized = new AtomicBoolean(false);
-
-        final Runnable finishPingTask = () -> {
-            if (!finalized.compareAndSet(false, true)) {
-                return;
+        // Phase 1: Pure TCP socket reachability check (zero MTProto auth_key traffic sent to Telegram!)
+        Utilities.globalQueue.postRunnable(() -> {
+            final List<PingResult> tcpAlive = Collections.synchronizedList(new ArrayList<>());
+            ExecutorService pool = Executors.newFixedThreadPool(Math.min(12, Math.max(1, candidates.size())));
+            CountDownLatch latch = new CountDownLatch(candidates.size());
+            for (ProxySettings candidate : candidates) {
+                final boolean isCh = channelKeys != null && channelKeys.contains(proxyKey(candidate));
+                pool.execute(() -> {
+                    try {
+                        long ms = tcpConnectPingMs(candidate.getAddress(), candidate.getPort(), 2600);
+                        if (ms > 0 && ms <= MAX_ACCEPTABLE_PING_MS) {
+                            tcpAlive.add(new PingResult(candidate, ms, isFakeTlsSecret(candidate.getSecret()), isCh));
+                        }
+                    } finally {
+                        latch.countDown();
+                    }
+                });
             }
-            List<PingResult> results;
-            synchronized (healthy) {
-                results = new ArrayList<>(healthy);
+            try {
+                latch.await(PING_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+            } catch (InterruptedException ignore) {
             }
+            pool.shutdownNow();
 
-            // Prefer genuinely fast proxies (<= 1600ms) first; only use slower proxies if none fast are reachable.
+            List<PingResult> sorted;
+            synchronized (tcpAlive) {
+                sorted = new ArrayList<>(tcpAlive);
+            }
             List<PingResult> fastOnly = new ArrayList<>();
-            for (PingResult r : results) {
+            for (PingResult r : sorted) {
                 if (r.pingMs <= FAST_PING_PREFERRED_MS) {
                     fastOnly.add(r);
                 }
             }
             if (!fastOnly.isEmpty()) {
-                results = fastOnly;
+                sorted = fastOnly;
             }
+            sorted.sort(Comparator.comparingLong(PingResult::effectiveScore).thenComparingLong(r -> r.pingMs));
 
-            results.sort(Comparator.comparingLong(PingResult::effectiveScore).thenComparingLong(r -> r.pingMs));
-
-            if (results.isEmpty()) {
-                scanInProgress.set(false);
-                lastStatusText = SaragramStrings.get("proxy_status_none_reachable");
-                notifyListener(listener, lastStatusText, true, false);
+            if (sorted.isEmpty()) {
+                AndroidUtilities.runOnUIThread(() -> {
+                    scanInProgress.set(false);
+                    lastStatusText = SaragramStrings.get("proxy_status_none_reachable");
+                    notifyListener(listener, lastStatusText, true, false);
+                });
                 return;
             }
 
-            startVerifiedFailover(account, results, manual, listener);
+            // Phase 2: Verify at most MAX_MTPROTO_VERIFY top candidates strictly ONE AT A TIME via checkProxy,
+            // stopping on the very first verified working proxy to prevent AUTH_KEY_DROP_DUPLICATE.
+            final List<PingResult> topCandidates = new ArrayList<>(sorted.subList(0, Math.min(MAX_MTPROTO_VERIFY, sorted.size())));
+            final List<PingResult> backupTcp = new ArrayList<>(sorted.subList(0, Math.min(MAX_SAVED_HEALTHY, sorted.size())));
+            AndroidUtilities.runOnUIThread(() -> verifyMtprotoSequentially(account, topCandidates, backupTcp, 0, manual, listener));
+        });
+    }
+
+    private static void verifyMtprotoSequentially(int account, List<PingResult> topCandidates, List<PingResult> backupTcp, int idx, boolean manual, StatusListener listener) {
+        if (!scanInProgress.get()) {
+            return;
+        }
+        if (idx >= topCandidates.size()) {
+            // Fall back to top TCP-verified candidate if checkProxy timed out on all 3
+            startVerifiedFailover(account, backupTcp, manual, listener);
+            return;
+        }
+        final PingResult candidate = topCandidates.get(idx);
+        final AtomicBoolean stepDone = new AtomicBoolean(false);
+        final Runnable stepTimeout = () -> {
+            if (stepDone.compareAndSet(false, true)) {
+                verifyMtprotoSequentially(account, topCandidates, backupTcp, idx + 1, manual, listener);
+            }
         };
-
-        AndroidUtilities.runOnUIThread(finishPingTask, PING_TIMEOUT_MS);
-
-        ConnectionsManager cm = ConnectionsManager.getInstance(account);
-        for (ProxySettings candidate : candidates) {
-            final boolean isCh = channelKeys != null && channelKeys.contains(proxyKey(candidate));
-            try {
-                cm.checkProxy(candidate, time -> {
-                    if (time > 0 && time <= MAX_ACCEPTABLE_PING_MS) {
-                        healthy.add(new PingResult(candidate, time, isFakeTlsSecret(candidate.getSecret()), isCh));
-                    }
-                    if (remaining.decrementAndGet() == 0) {
-                        AndroidUtilities.cancelRunOnUIThread(finishPingTask);
-                        AndroidUtilities.runOnUIThread(finishPingTask);
-                    }
-                });
-            } catch (Exception e) {
-                FileLog.e(e);
-                if (remaining.decrementAndGet() == 0) {
-                    AndroidUtilities.cancelRunOnUIThread(finishPingTask);
-                    AndroidUtilities.runOnUIThread(finishPingTask);
+        AndroidUtilities.runOnUIThread(stepTimeout, 5000L);
+        try {
+            ConnectionsManager.getInstance(account).checkProxy(candidate.settings, time -> AndroidUtilities.runOnUIThread(() -> {
+                if (!stepDone.compareAndSet(false, true)) {
+                    return;
                 }
+                AndroidUtilities.cancelRunOnUIThread(stepTimeout);
+                if (time > 0 && time <= MAX_ACCEPTABLE_PING_MS) {
+                    List<PingResult> winnerFirst = new ArrayList<>();
+                    winnerFirst.add(new PingResult(candidate.settings, time, candidate.fakeTls, candidate.fromChannel));
+                    for (PingResult b : backupTcp) {
+                        if (!proxyKey(b.settings).equals(proxyKey(candidate.settings))) {
+                            winnerFirst.add(b);
+                        }
+                    }
+                    startVerifiedFailover(account, winnerFirst, manual, listener);
+                } else {
+                    verifyMtprotoSequentially(account, topCandidates, backupTcp, idx + 1, manual, listener);
+                }
+            }));
+        } catch (Throwable e) {
+            FileLog.e(e);
+            if (stepDone.compareAndSet(false, true)) {
+                AndroidUtilities.cancelRunOnUIThread(stepTimeout);
+                verifyMtprotoSequentially(account, topCandidates, backupTcp, idx + 1, manual, listener);
             }
         }
     }
@@ -1077,7 +1163,7 @@ public final class SaragramProxyManager {
                 return;
             }
 
-            SharedConfig.proxyRotationEnabled = true;
+            // Never force-enable Telegram's aggressive background proxy rotation (causes multi-IP AUTH_KEY_DROP)
             SharedConfig.saveProxyList();
             SharedConfig.saveConfig();
 

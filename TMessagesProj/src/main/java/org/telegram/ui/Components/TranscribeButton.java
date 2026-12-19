@@ -225,6 +225,7 @@ public class TranscribeButton {
         if (processClick) {
             if (!premium && toOpen) {
                 if (canTranscribeTrial(parent.getMessageObject()) || useLocal(parent.getMessageObject()) || parent.getMessageObject() != null && parent.getMessageObject().messageOwner != null && !TextUtils.isEmpty(parent.getMessageObject().messageOwner.voiceTranscription)) {
+                    org.telegram.saragram.SaragramA11yUltraTools.announceTranscribeStart(parent.getMessageObject());
                     transcribePressed(parent.getMessageObject(), toOpen, parent.getDelegate());
                 } else {
                     if (parent.getDelegate() != null) {
@@ -238,6 +239,7 @@ public class TranscribeButton {
             } else {
                 if (toOpen) {
                     clickedToOpen = true;
+                    org.telegram.saragram.SaragramA11yUltraTools.announceTranscribeStart(parent.getMessageObject());
                 }
                 transcribePressed(parent.getMessageObject(), toOpen, parent.getDelegate());
             }
@@ -824,6 +826,7 @@ public class TranscribeButton {
             MessagesStorage.getInstance(messageObject.currentAccount).updateMessageVoiceTranscription(messageObject.getDialogId(), messageObject.getId(), text, messageObject.messageOwner);
             AndroidUtilities.runOnUIThread(() -> {
                 NotificationCenter.getInstance(finalMessageObject.currentAccount).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, finalMessageObject, (Long) transcription_id, (String) text, (Boolean) true, (Boolean) true);
+                org.telegram.saragram.SaragramA11yUltraTools.announceTranscribeComplete(text);
             });
             return true;
         } catch (Exception ignore) {}
@@ -1043,6 +1046,7 @@ public class TranscribeButton {
                     openVideoTranscription(messageObject);
                     MessagesStorage.getInstance(account).updateMessageVoiceTranscription(dialogId, messageObject.getId(), text, owner);
                     NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, messageObject, null, null, (Boolean) true, (Boolean) true);
+                    org.telegram.saragram.SaragramA11yUltraTools.announceTranscribeComplete(text);
                 }, Math.max(0, 350 - (SystemClock.elapsedRealtime() - start)));
             }
         }));

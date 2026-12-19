@@ -83,6 +83,28 @@ public final class SaragramUi {
         input.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
         boolean multiline = (input.getInputType() & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0;
         input.setGravity((LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | (multiline ? Gravity.TOP : Gravity.CENTER_VERTICAL));
+        if (multiline) {
+            // Bug #8 fix: allow smooth manual vertical scrolling of long text inside dialogs & ScrollViews
+            input.setVerticalScrollBarEnabled(true);
+            input.setScrollBarStyle(View.SCROLLBARS_INSIDE_INSET);
+            input.setOverScrollMode(View.OVER_SCROLL_ALWAYS);
+            input.setScrollContainer(true);
+            input.setMovementMethod(android.text.method.ScrollingMovementMethod.getInstance());
+            input.setOnTouchListener((v, event) -> {
+                if (v.hasFocus() && (v.canScrollVertically(1) || v.canScrollVertically(-1))) {
+                    android.view.ViewParent parent = v.getParent();
+                    if (parent != null) {
+                        int act = event.getActionMasked();
+                        if (act == android.view.MotionEvent.ACTION_DOWN || act == android.view.MotionEvent.ACTION_MOVE) {
+                            parent.requestDisallowInterceptTouchEvent(true);
+                        } else if (act == android.view.MotionEvent.ACTION_UP || act == android.view.MotionEvent.ACTION_CANCEL) {
+                            parent.requestDisallowInterceptTouchEvent(false);
+                        }
+                    }
+                }
+                return false;
+            });
+        }
 
         if (!TextUtils.isEmpty(hintText)) {
             input.setHint(hintText);
@@ -93,6 +115,26 @@ public final class SaragramUi {
         if (input.getId() == View.NO_ID) {
             input.setId(View.generateViewId());
         }
+        return input;
+    }
+
+    public static LinearLayout createDialogContainer(Context context) {
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = AndroidUtilities.dp(20);
+        box.setPadding(pad, AndroidUtilities.dp(8), pad, AndroidUtilities.dp(4));
+        return box;
+    }
+
+    public static EditText createTextInput(Context context, String hintText, int inputType, boolean multiline) {
+        EditText input = createStyledInput(context, hintText, inputType, multiline);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        lp.topMargin = AndroidUtilities.dp(6);
+        lp.bottomMargin = AndroidUtilities.dp(6);
+        input.setLayoutParams(lp);
         return input;
     }
 

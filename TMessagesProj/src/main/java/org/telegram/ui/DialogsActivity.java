@@ -519,6 +519,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ActionBarMenuItem saragramSmartTabsItem;
     private ActionBarMenuItem saragramQuickStatusItem;
     private ActionBarMenuItem saragramVoiceSearchItem;
+    private ActionBarMenuItem saragramMyCreatedChatsItem;
+    private ActionBarMenuItem saragramUnreadFilterItem;
     private int saragramSmartTabMode = 0;
     private HintView2 storyHint;
     private HintView2 storyPremiumHint;
@@ -3278,6 +3280,21 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             saragramVoiceSearchItem.setOnClickListener(v -> org.telegram.saragram.SaragramA11yHelper.launchVoiceSearch(DialogsActivity.this));
             saragramVoiceSearchItem.setVisibility(org.telegram.saragram.SaragramConfig.isA11yVoiceSearchShortcut() ? View.VISIBLE : View.GONE);
             fragmentSearchField.addAdditionalIcon(saragramVoiceSearchItem);
+
+            // User Reports #6 & #7: Dedicated "My Groups & Channels" quick filter inside chat search bar
+            saragramMyCreatedChatsItem = menu.addItem(-53, R.drawable.msg_groups);
+            AndroidUtilities.removeFromParent(saragramMyCreatedChatsItem);
+            saragramMyCreatedChatsItem.setContentDescription(org.telegram.saragram.SaragramStrings.isPersian() ? "گروه‌ها و کانال‌های من" : "My Groups & Channels");
+            saragramMyCreatedChatsItem.setOnClickListener(v -> presentFragment(new org.telegram.saragram.SaragramMyCreatedChatsActivity()));
+            fragmentSearchField.addAdditionalIcon(saragramMyCreatedChatsItem);
+
+            // #2 One-Tap Unread & Mentions quick filter inside search bar (opt-in, default OFF)
+            saragramUnreadFilterItem = menu.addItem(-54, R.drawable.msg_markunread);
+            AndroidUtilities.removeFromParent(saragramUnreadFilterItem);
+            saragramUnreadFilterItem.setContentDescription(org.telegram.saragram.SaragramStrings.isPersian() ? "خوانده‌نشده‌ها و منشن‌ها" : "Unread & Mentions");
+            saragramUnreadFilterItem.setOnClickListener(v -> org.telegram.saragram.SaragramChatUltraTools.showUnreadAndMentionsDialog(DialogsActivity.this, currentAccount));
+            saragramUnreadFilterItem.setVisibility(org.telegram.saragram.SaragramConfig.isUnreadMentionsFilterEnabled() ? View.VISIBLE : View.GONE);
+            fragmentSearchField.addAdditionalIcon(saragramUnreadFilterItem);
 
             fragmentSearchField.updateColors();
         }
@@ -7245,6 +7262,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         if (saragramVoiceSearchItem != null) {
             saragramVoiceSearchItem.setVisibility(org.telegram.saragram.SaragramConfig.isA11yVoiceSearchShortcut() ? View.VISIBLE : View.GONE);
+        }
+        if (saragramUnreadFilterItem != null) {
+            saragramUnreadFilterItem.setVisibility(org.telegram.saragram.SaragramConfig.isUnreadMentionsFilterEnabled() ? View.VISIBLE : View.GONE);
         }
         saragramApplyMainListWallpaper();
         saragramApplyFolderTabsPosition();

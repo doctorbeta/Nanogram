@@ -80,6 +80,18 @@ public class SaragramMediaSettingsActivity extends UniversalFragment {
     private static final int ID_V21_MEDIA_PLAYLIST = 619;
     private static final int ID_V21_QUICK_VOICE_TILE = 620;
     private static final int ID_V21_CHANNEL_SUBFOLDER = 646;
+    private static final int ID_V211_DL_DONE_BEEP = 833;
+    private static final int ID_V211_VID_TO_AUDIO = 834;
+    private static final int ID_V211_INDEP_PITCH = 835;
+    private static final int ID_V211_CH_MUSIC_PLAYER = 836;
+    private static final int ID_V211_MEDIA_COMPRESS = 837;
+    private static final int ID_V211_PHOTO_STICKER = 838;
+    private static final int ID_V211_VOICE_ROUND = 839;
+    private static final int ID_V211_MIC_SOURCE = 840;
+    private static final int ID_V211_VOICE_AUTOGAIN = 841;
+    private static final int ID_V211_DL_QUEUE_WIFI = 843;
+    private static final int ID_V211_DL_QUEUE_OPEN = 8431;
+    private static final int ID_V211_MP3_TAG_EDIT = 844;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -179,6 +191,33 @@ public class SaragramMediaSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(ID_V21_MEDIA_PLAYLIST, SaragramStrings.get("v21_media_playlist")).setChecked(SaragramConfig.isChannelMusicPlaylistEnabled()));
         items.add(UItem.asCheck(ID_V21_QUICK_VOICE_TILE, SaragramStrings.get("v21_quick_voice_tile")).setChecked(SaragramConfig.isQuickVoiceTileEnabled()));
         items.add(UItem.asCheck(ID_V21_CHANNEL_SUBFOLDER, SaragramStrings.get("v21_channel_subfolder")).setChecked(SaragramConfig.isChannelSubfolderSaveEnabled()));
+
+        items.add(UItem.asHeader(SaragramStrings.get("sec_v211_ultra")));
+        items.add(UItem.asCheck(ID_V211_DL_DONE_BEEP, SaragramStrings.get("v211_dl_done_beep"))
+                .setChecked(SaragramConfig.isDownloadCompleteBeepEnabled()));
+        items.add(UItem.asCheck(ID_V211_VID_TO_AUDIO, SaragramStrings.get("v211_vid_to_audio"))
+                .setChecked(SaragramConfig.isVideoToAudioExtractEnabled()));
+        items.add(UItem.asButton(ID_V211_INDEP_PITCH, SaragramStrings.get("v211_indep_pitch"),
+                SaragramConfig.isIndependentSpeedPitchEnabled() ? (SaragramConfig.getPlaybackPitchFactor() + "x") : "1.0x"));
+        items.add(UItem.asCheck(ID_V211_CH_MUSIC_PLAYER, SaragramStrings.get("v211_ch_music_player"))
+                .setChecked(SaragramConfig.isChannelMusicPlayerEnabled()));
+        items.add(UItem.asButton(ID_V211_MEDIA_COMPRESS, SaragramStrings.get("v211_media_compress"),
+                SaragramConfig.isSmartMediaCompressorEnabled() ? (SaragramConfig.getMediaCompressQuality() + "%") : SaragramStrings.get("proxy_mode_off")));
+        items.add(UItem.asCheck(ID_V211_PHOTO_STICKER, SaragramStrings.get("v211_photo_sticker"))
+                .setChecked(SaragramConfig.isPhotoToStickerMakerEnabled()));
+        items.add(UItem.asCheck(ID_V211_VOICE_ROUND, SaragramStrings.get("v211_voice_round_conv"))
+                .setChecked(SaragramConfig.isVoiceRoundConverterEnabled()));
+        items.add(UItem.asButton(ID_V211_MIC_SOURCE, SaragramStrings.get("v211_mic_source"),
+                SaragramMediaUltraTools.getMicSourceLabel(SaragramConfig.getVoiceMicSourceMode())));
+        items.add(UItem.asCheck(ID_V211_VOICE_AUTOGAIN, SaragramStrings.get("v211_voice_autogain"))
+                .setChecked(SaragramConfig.isVoiceAutoGainBoostEnabled()));
+        items.add(UItem.asCheck(ID_V211_DL_QUEUE_WIFI, SaragramStrings.get("v211_dl_queue_wifi"))
+                .setChecked(SaragramConfig.isNightWifiDownloadQueueEnabled()));
+        if (SaragramConfig.isNightWifiDownloadQueueEnabled()) {
+            items.add(UItem.asButton(ID_V211_DL_QUEUE_OPEN, SaragramStrings.get("v211_dl_queue_open")));
+        }
+        items.add(UItem.asCheck(ID_V211_MP3_TAG_EDIT, SaragramStrings.get("v211_mp3_tag_editor"))
+                .setChecked(SaragramConfig.isMp3TagEditorEnabled()));
     }
 
     private String getAudioOutLabel() {
@@ -317,6 +356,18 @@ public class SaragramMediaSettingsActivity extends UniversalFragment {
             case ID_V21_MEDIA_PLAYLIST: SaragramConfig.setChannelMusicPlaylistEnabled(!SaragramConfig.isChannelMusicPlaylistEnabled()); refresh(); return;
             case ID_V21_QUICK_VOICE_TILE: SaragramConfig.setQuickVoiceTileEnabled(!SaragramConfig.isQuickVoiceTileEnabled()); refresh(); return;
             case ID_V21_CHANNEL_SUBFOLDER: SaragramConfig.setChannelSubfolderSaveEnabled(!SaragramConfig.isChannelSubfolderSaveEnabled()); refresh(); return;
+            case ID_V211_DL_DONE_BEEP: SaragramConfig.setDownloadCompleteBeepEnabled(!SaragramConfig.isDownloadCompleteBeepEnabled()); refresh(); return;
+            case ID_V211_VID_TO_AUDIO: SaragramConfig.setVideoToAudioExtractEnabled(!SaragramConfig.isVideoToAudioExtractEnabled()); refresh(); return;
+            case ID_V211_INDEP_PITCH: SaragramMediaUltraTools.showPitchControlDialog(getParentActivity(), this::refresh); return;
+            case ID_V211_CH_MUSIC_PLAYER: SaragramConfig.setChannelMusicPlayerEnabled(!SaragramConfig.isChannelMusicPlayerEnabled()); refresh(); return;
+            case ID_V211_MEDIA_COMPRESS: SaragramMediaUltraTools.showMediaCompressorSettingsDialog(getParentActivity(), this::refresh); return;
+            case ID_V211_PHOTO_STICKER: SaragramConfig.setPhotoToStickerMakerEnabled(!SaragramConfig.isPhotoToStickerMakerEnabled()); refresh(); return;
+            case ID_V211_VOICE_ROUND: SaragramConfig.setVoiceRoundConverterEnabled(!SaragramConfig.isVoiceRoundConverterEnabled()); refresh(); return;
+            case ID_V211_MIC_SOURCE: SaragramMediaUltraTools.showMicSourcePickerDialog(getParentActivity(), this::refresh); return;
+            case ID_V211_VOICE_AUTOGAIN: SaragramConfig.setVoiceAutoGainBoostEnabled(!SaragramConfig.isVoiceAutoGainBoostEnabled()); refresh(); return;
+            case ID_V211_DL_QUEUE_WIFI: SaragramConfig.setNightWifiDownloadQueueEnabled(!SaragramConfig.isNightWifiDownloadQueueEnabled()); refresh(); return;
+            case ID_V211_DL_QUEUE_OPEN: SaragramMediaUltraTools.showDownloadQueueDialog(getParentActivity()); return;
+            case ID_V211_MP3_TAG_EDIT: SaragramConfig.setMp3TagEditorEnabled(!SaragramConfig.isMp3TagEditorEnabled()); refresh(); return;
             default: return;
         }
     }

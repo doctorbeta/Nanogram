@@ -28,40 +28,61 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
         isCurrentlyChecking = true;
 
         int currentAccount = UserConfig.selectedAccount;
-        boolean startedCheck = false;
         List<SharedConfig.ProxyInfo> snapshot = new ArrayList<>(SharedConfig.proxyList);
+        List<SharedConfig.ProxyInfo> toCheck = new ArrayList<>();
         for (int i = 0; i < snapshot.size(); i++) {
             SharedConfig.ProxyInfo proxyInfo = snapshot.get(i);
             if (proxyInfo == null || proxyInfo.checking || SystemClock.elapsedRealtime() - proxyInfo.availableCheckTime < 2 * 60 * 1000) {
                 continue;
             }
-            startedCheck = true;
-            proxyInfo.checking = true;
-            ConnectionsManager.getInstance(currentAccount).checkProxy(proxyInfo.settings, time -> AndroidUtilities.runOnUIThread(() -> {
-                proxyInfo.availableCheckTime = SystemClock.elapsedRealtime();
-                proxyInfo.checking = false;
-                if (time == -1) {
-                    proxyInfo.available = false;
-                    proxyInfo.ping = 0;
-                    if (SaragramConfig.getProxyMode() != SaragramConfig.PROXY_MODE_OFF
-                            && proxyInfo != SharedConfig.currentProxy
-                            && SharedConfig.proxyList.remove(proxyInfo)) {
-                        SharedConfig.saveProxyList();
-                        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
-                    }
-                } else {
-                    proxyInfo.ping = time;
-                    proxyInfo.available = true;
-                }
-                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxyCheckDone, proxyInfo);
-            }));
+            toCheck.add(proxyInfo);
+            if (toCheck.size() >= 3) {
+                break;
+            }
         }
-
-        if (!startedCheck) {
+        if (toCheck.isEmpty()) {
             isCurrentlyChecking = false;
             switchToAvailable();
+            return;
         }
+        checkProxiesSequentially(currentAccount, toCheck, 0);
     };
+
+    private void checkProxiesSequentially(int account, List<SharedConfig.ProxyInfo> list, int index) {
+        if (!isCurrentlyChecking || SaragramProxyManager.isScanning() || index >= list.size()) {
+            isCurrentlyChecking = false;
+            switchToAvailable();
+            return;
+        }
+        SharedConfig.ProxyInfo proxyInfo = list.get(index);
+        if (proxyInfo == null) {
+            checkProxiesSequentially(account, list, index + 1);
+            return;
+        }
+        proxyInfo.checking = true;
+        ConnectionsManager.getInstance(account).checkProxy(proxyInfo.settings, time -> AndroidUtilities.runOnUIThread(() -> {
+            proxyInfo.availableCheckTime = SystemClock.elapsedRealtime();
+            proxyInfo.checking = false;
+            if (time == -1) {
+                proxyInfo.available = false;
+                proxyInfo.ping = 0;
+                if (SaragramConfig.getProxyMode() != SaragramConfig.PROXY_MODE_OFF
+                        && proxyInfo != SharedConfig.currentProxy
+                        && SharedConfig.proxyList.remove(proxyInfo)) {
+                    SharedConfig.saveProxyList();
+                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
+                }
+                checkProxiesSequentially(account, list, index + 1);
+            } else {
+                proxyInfo.ping = time;
+                proxyInfo.available = true;
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxyCheckDone, proxyInfo);
+                // Stop on the first reachable proxy to avoid spraying auth_key across multiple IPs
+                isCurrentlyChecking = false;
+                switchToAvailable();
+            }
+        }));
+    }
 
     public static void init() {
         INSTANCE.initInternal();

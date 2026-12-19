@@ -125,10 +125,11 @@ public final class SaragramUpdater {
                     }
                     return;
                 }
-                if (!manual && finalRelease.tagName.equalsIgnoreCase(SaragramConfig.getSkippedUpdateTag())) {
+                boolean mandatory = SaragramPanelClient.isForceUpdateRequiredFor(finalRelease.tagName);
+                if (!manual && !mandatory && finalRelease.tagName.equalsIgnoreCase(SaragramConfig.getSkippedUpdateTag())) {
                     return;
                 }
-                showUpdateDialog(activity, finalRelease, manual);
+                showUpdateDialog(activity, finalRelease, manual, mandatory);
             });
         });
     }
@@ -261,7 +262,41 @@ public final class SaragramUpdater {
         return nums;
     }
 
-    private static void showUpdateDialog(Activity activity, ReleaseInfo info, boolean manual) {
+    public static void showMandatoryUpdateDialog(Activity activity, String version, String notes, String fallbackUrl, Runnable onDismiss) {
+        if (activity == null || activity.isFinishing()) {
+            if (onDismiss != null) onDismiss.run();
+            return;
+        }
+        String tag = TextUtils.isEmpty(version) ? "" : (version.startsWith("v") ? version : "v" + version);
+        String body = TextUtils.isEmpty(notes) ? SaragramStrings.get("update_no_notes") : notes;
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+        builder.setTitle(SaragramStrings.format("update_available_title_fmt", tag));
+        builder.setView(SaragramChangelogHelper.buildStructuredListViewFromText(activity, body));
+        builder.setPositiveButton(SaragramStrings.get("update_download_install"), (d, w) -> {
+            if (onDismiss != null) onDismiss.run();
+            checkForUpdates(activity, true);
+        });
+        if (!TextUtils.isEmpty(fallbackUrl)) {
+            builder.setNeutralButton(SaragramStrings.isPersian() ? "دانلود از مرورگر" : "Download in browser", (d, w) -> {
+                if (onDismiss != null) onDismiss.run();
+                org.telegram.messenger.browser.Browser.openUrl(activity, fallbackUrl);
+            });
+        }
+        try {
+            AlertDialog dialog = builder.create();
+            dialog.setCancelable(false);
+            dialog.setCanceledOnTouchOutside(false);
+            dialog.setOnDismissListener(d -> {
+                if (onDismiss != null) onDismiss.run();
+            });
+            dialog.show();
+        } catch (Exception e) {
+            if (onDismiss != null) onDismiss.run();
+            FileLog.e(e);
+        }
+    }
+
+    private static void showUpdateDialog(Activity activity, ReleaseInfo info, boolean manual, boolean mandatory) {
         StringBuilder msg = new StringBuilder();
         if (info.apkSizeBytes > 0) {
             msg.append(SaragramStrings.format("update_size_fmt", AndroidUtilities.formatFileSize(info.apkSizeBytes)));
@@ -281,12 +316,19 @@ public final class SaragramUpdater {
         builder.setTitle(SaragramStrings.format("update_available_title_fmt", info.tagName));
         builder.setView(SaragramChangelogHelper.buildStructuredListViewFromText(activity, msg.toString()));
         builder.setPositiveButton(SaragramStrings.get("update_download_install"), (d, w) -> startDownloadAndInstall(activity, info));
-        builder.setNegativeButton(SaragramStrings.get("update_later"), null);
-        if (!manual) {
-            builder.setNeutralButton(SaragramStrings.get("update_skip"), (d, w) -> SaragramConfig.setSkippedUpdateTag(info.tagName));
+        if (!mandatory) {
+            builder.setNegativeButton(SaragramStrings.get("update_later"), null);
+            if (!manual) {
+                builder.setNeutralButton(SaragramStrings.get("update_skip"), (d, w) -> SaragramConfig.setSkippedUpdateTag(info.tagName));
+            }
         }
         try {
-            builder.show();
+            AlertDialog dialog = builder.create();
+            if (mandatory) {
+                dialog.setCancelable(false);
+                dialog.setCanceledOnTouchOutside(false);
+            }
+            dialog.show();
         } catch (Exception e) {
             FileLog.e(e);
         }

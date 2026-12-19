@@ -25,7 +25,10 @@ public final class SaragramLinkConfirmHelper {
             return false;
         }
         String fullUrl = uri.toString();
-        String phishingWarning = SaragramPrivacyProTools.inspectSuspiciousPhishingUrl(fullUrl);
+        String phishingWarning = SaragramPrivacyUltraTools.analyzePhishingRisk(fullUrl);
+        if (TextUtils.isEmpty(phishingWarning)) {
+            phishingWarning = SaragramPrivacyProTools.inspectSuspiciousPhishingUrl(fullUrl);
+        }
         if (!TextUtils.isEmpty(phishingWarning)) {
             AlertDialog.Builder phish = new AlertDialog.Builder(act);
             phish.setTitle(SaragramStrings.isPersian() ? "سپر ضد فیشینگ ساراگرام" : "Saragram Phishing Shield");

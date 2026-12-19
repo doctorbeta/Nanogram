@@ -121,7 +121,11 @@ public final class SaragramPanelClient {
                                     .putString(KEY_BOOTSTRAP_JSON, json)
                                     .putLong(KEY_LAST_BOOTSTRAP, System.currentTimeMillis())
                                     .apply();
-                            AndroidUtilities.runOnUIThread(() -> maybeShowAnnouncement(activity, root));
+                            AndroidUtilities.runOnUIThread(() -> {
+                                if (!maybeEnforcePanelUpdate(activity, root)) {
+                                    maybeShowAnnouncement(activity, root);
+                                }
+                            });
                         }
                     }
                 } catch (Throwable ignore) {
@@ -235,6 +239,49 @@ public final class SaragramPanelClient {
             ));
         }
         return out;
+    }
+
+    public static boolean isForceUpdateRequiredFor(String targetVersion) {
+        JSONObject root = getCachedBootstrap();
+        if (root == null) return false;
+        JSONObject upd = root.optJSONObject("update");
+        if (upd == null) return false;
+        boolean force = upd.optBoolean("force_update", false);
+        String minVer = upd.optString("min_version", "").trim();
+        if (!TextUtils.isEmpty(minVer) && SaragramUpdater.isNewerVersion(minVer, BuildConfig.SARAGRAM_VERSION)) {
+            return true;
+        }
+        String latest = upd.optString("latest_version", "").trim();
+        return force && !TextUtils.isEmpty(latest)
+                && SaragramUpdater.isNewerVersion(latest, BuildConfig.SARAGRAM_VERSION)
+                && (TextUtils.isEmpty(targetVersion) || SaragramUpdater.isNewerVersion(latest, BuildConfig.SARAGRAM_VERSION));
+    }
+
+    private static volatile boolean forceUpdateDialogShowing = false;
+
+    private static boolean maybeEnforcePanelUpdate(Activity activity, JSONObject root) {
+        if (activity == null || activity.isFinishing() || root == null) return false;
+        JSONObject upd = root.optJSONObject("update");
+        if (upd == null) return false;
+        String latest = upd.optString("latest_version", "").trim();
+        String minVer = upd.optString("min_version", "").trim();
+        boolean force = upd.optBoolean("force_update", false);
+        boolean belowMin = !TextUtils.isEmpty(minVer) && SaragramUpdater.isNewerVersion(minVer, BuildConfig.SARAGRAM_VERSION);
+        boolean hasNewer = !TextUtils.isEmpty(latest) && SaragramUpdater.isNewerVersion(latest, BuildConfig.SARAGRAM_VERSION);
+        if (!(belowMin || (force && hasNewer))) {
+            return false;
+        }
+        if (forceUpdateDialogShowing) {
+            return true;
+        }
+        forceUpdateDialogShowing = true;
+        String changelog = upd.optString("changelog", "").trim();
+        String apkUrl = upd.optString("apk_url", "").trim();
+        if (TextUtils.isEmpty(apkUrl)) {
+            apkUrl = SaragramUpdater.REPO_URL + "/releases/latest";
+        }
+        SaragramUpdater.showMandatoryUpdateDialog(activity, latest, changelog, apkUrl, () -> forceUpdateDialogShowing = false);
+        return true;
     }
 
     private static void maybeShowAnnouncement(Activity activity, JSONObject root) {

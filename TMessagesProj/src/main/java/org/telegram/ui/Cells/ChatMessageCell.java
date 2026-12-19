@@ -23701,6 +23701,32 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 delegate.saragramReadImageOcr(this);
             }
             return true;
+        } else if (action == R.id.acc_action_saragram_transcribe) {
+            if (transcribeButton != null) {
+                transcribeButton.onTap();
+            }
+            return true;
+        } else if (action == R.id.acc_action_saragram_copy_transcription) {
+            org.telegram.saragram.SaragramA11yUltraTools.copyVoiceTranscription(currentMessageObject);
+            return true;
+        } else if (action == R.id.acc_action_saragram_summarize_post) {
+            CharSequence txt = org.telegram.saragram.SaragramAccessibility.extractCopyableText(currentMessageObject);
+            if (!TextUtils.isEmpty(txt)) {
+                org.telegram.saragram.SaragramChatUltraTools.showPostSummaryDialog(getContext(), txt.toString());
+            }
+            return true;
+        } else if (action == R.id.acc_action_saragram_edit_history) {
+            if (currentMessageObject != null) {
+                org.telegram.saragram.SaragramChatUltraTools.showEditHistoryDialog(getContext(), currentMessageObject.getDialogId(), currentMessageObject.getId());
+            }
+            return true;
+        } else if (action == AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS && currentMessageObject != null) {
+            org.telegram.saragram.SaragramA11yUltraTools.performNavHaptic(
+                    this,
+                    currentMessageObject.isOut()
+                            ? org.telegram.saragram.SaragramA11yUltraTools.HAPTIC_OUTGOING
+                            : org.telegram.saragram.SaragramA11yUltraTools.HAPTIC_INCOMING
+            );
         }
         if (currentMessageObject.isVoice() || currentMessageObject.isRoundVideo() || currentMessageObject.isMusic() && MediaController.getInstance().isPlayingMessage(currentMessageObject)) {
             if (seekBarAccessibilityDelegate.performAccessibilityActionInternal(action, arguments)) {

@@ -175,8 +175,19 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
         return true;
     }
 
+    private final Runnable saragramLiveRefreshSessions = new Runnable() {
+        @Override
+        public void run() {
+            if (!isFinished && !isPaused) {
+                loadSessions(true);
+                AndroidUtilities.runOnUIThread(this, 10000L);
+            }
+        }
+    };
+
     @Override
     public void onFragmentDestroy() {
+        AndroidUtilities.cancelRunOnUIThread(saragramLiveRefreshSessions);
         super.onFragmentDestroy();
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.newSessionReceived);
     }
@@ -643,6 +654,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
 
     @Override
     public void onPause() {
+        AndroidUtilities.cancelRunOnUIThread(saragramLiveRefreshSessions);
         super.onPause();
         if (undoView != null) {
             undoView.hide(true, 0);
@@ -651,6 +663,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
 
     @Override
     public void onBecomeFullyHidden() {
+        AndroidUtilities.cancelRunOnUIThread(saragramLiveRefreshSessions);
         if (undoView != null) {
             undoView.hide(true, 0);
         }
@@ -662,6 +675,11 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
         if (listAdapter != null) {
             listAdapter.notifyDataSetChanged();
         }
+        // Report #5 fix: refresh Active Sessions immediately on resume & every 10s while visible
+        // so sessions logged out from another client disappear automatically.
+        loadSessions(true);
+        AndroidUtilities.cancelRunOnUIThread(saragramLiveRefreshSessions);
+        AndroidUtilities.runOnUIThread(saragramLiveRefreshSessions, 10000L);
     }
 
     @Override
