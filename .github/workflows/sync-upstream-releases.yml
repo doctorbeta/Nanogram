@@ -73,3 +73,8 @@ jobs:
               rm -rf "$asset_dir"
             fi
           done
+
+          # Explicitly keep the same latest release as upstream.
+          latest_tag="$(gh api "repos/${UPSTREAM}/releases/latest" --jq '.tag_name')"
+          echo "Marking upstream latest release as latest: ${latest_tag}"
+          gh release edit "${latest_tag}" --repo "${FORK}" --latest
