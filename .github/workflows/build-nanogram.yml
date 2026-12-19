@@ -14,9 +14,9 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
-      matrix: ${ steps.set-plan.outputs.matrix }
-      publish_release: ${ steps.set-plan.outputs.publish_release }
-      release_tag: ${ steps.set-plan.outputs.release_tag }
+      matrix: ${{ steps.set-plan.outputs.matrix }}
+      publish_release: ${{ steps.set-plan.outputs.publish_release }}
+      release_tag: ${{ steps.set-plan.outputs.release_tag }}
     steps:
       - name: Determine build matrix and release settings
         id: set-plan
@@ -34,14 +34,14 @@ jobs:
           fi
 
   build:
-    name: Build (${${ matrix.target.tag }})
+    name: Build (${{ matrix.target.tag }}})
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
-        target: ${ fromJson(needs.plan.outputs.matrix) }
+        target: ${{ fromJson(needs.plan.outputs.matrix) }}
 
     steps:
       - name: Free disk space on runner
@@ -80,11 +80,11 @@ jobs:
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
         with:
-          cache-read-only: ${${ matrix.target.tag != 'arm64-v8a' }}
+          cache-read-only: ${{ matrix.target.tag != 'arm64-v8a' }}}
 
       - name: Prepare Nanogram signing keystore
         env:
-          NANOGRAM_KEYSTORE_BASE64: ${ secrets.NANOGRAM_KEYSTORE_BASE64 }
+          NANOGRAM_KEYSTORE_BASE64: ${{ secrets.NANOGRAM_KEYSTORE_BASE64 }}
         run: |
           if [ -z "$NANOGRAM_KEYSTORE_BASE64" ]; then
             echo "NANOGRAM_KEYSTORE_BASE64 secret is missing"
@@ -93,14 +93,14 @@ jobs:
           echo "$NANOGRAM_KEYSTORE_BASE64" | base64 --decode > /tmp/nanogram-release.jks
           test -s /tmp/nanogram-release.jks
 
-      - name: Build Nanogram Standalone APK (${${ matrix.target.tag }})
+      - name: Build Nanogram Standalone APK (${{ matrix.target.tag }}})
         env:
-          TELEGRAM_APP_ID: ${ secrets.TELEGRAM_APP_ID }
-          TELEGRAM_APP_HASH: ${ secrets.TELEGRAM_APP_HASH }
+          TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
+          TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
           SARAGRAM_KEYSTORE_PATH: /tmp/nanogram-release.jks
-          SARAGRAM_KEYSTORE_PASSWORD: ${ secrets.NANOGRAM_KEYSTORE_PASSWORD }
-          SARAGRAM_KEY_ALIAS: ${ secrets.NANOGRAM_KEY_ALIAS }
-          SARAGRAM_KEY_PASSWORD: ${ secrets.NANOGRAM_KEY_PASSWORD }
+          SARAGRAM_KEYSTORE_PASSWORD: ${{ secrets.NANOGRAM_KEYSTORE_PASSWORD }}
+          SARAGRAM_KEY_ALIAS: ${{ secrets.NANOGRAM_KEY_ALIAS }}
+          SARAGRAM_KEY_PASSWORD: ${{ secrets.NANOGRAM_KEY_PASSWORD }}
         run: |
           if [ -z "$TELEGRAM_APP_ID" ] || [ -z "$TELEGRAM_APP_HASH" ]; then
             echo "TELEGRAM_APP_ID and TELEGRAM_APP_HASH secrets must be configured"
@@ -108,7 +108,7 @@ jobs:
           fi
           chmod +x gradlew
           ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone \
-            -PsaragramAbi="${${ matrix.target.abi }}" \
+            -PsaragramAbi="${{ matrix.target.abi }}}" \
             -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" \
             --stacktrace
 
@@ -120,7 +120,7 @@ jobs:
             echo "Built APK not found!"
             exit 1
           fi
-          OUT_APK="dist/Nanogram-${${ matrix.target.tag }}.apk"
+          OUT_APK="dist/Nanogram-${{ matrix.target.tag }}}.apk"
           cp "$APK_PATH" "$OUT_APK"
           ls -lh "$OUT_APK"
           sha256sum "$OUT_APK"
@@ -128,7 +128,7 @@ jobs:
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$OUT_APK")
           echo "$BADGING" | head -n 20
           NATIVE_LINE=$(echo "$BADGING" | grep "^native-code:" || true)
-          IFS=',' read -ra EXPECTED_ABIS <<< "${${ matrix.target.abi }}"
+          IFS=',' read -ra EXPECTED_ABIS <<< "${{ matrix.target.abi }}}"
           for expected in "${EXPECTED_ABIS[@]}"; do
             if ! echo "$NATIVE_LINE" | grep -q "'${expected}'"; then
               echo "ERROR: Expected ABI '${expected}' missing from APK native-code!"
@@ -143,12 +143,12 @@ jobs:
       - name: Upload Nanogram APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: nanogram-apk-${${ matrix.target.tag }}
+          name: nanogram-apk-${{ matrix.target.tag }}}
           path: dist/*.apk
           retention-days: 30
 
   publish-release:
-    name: Publish Nanogram GitHub Release (${${ needs.plan.outputs.release_tag }})
+    name: Publish Nanogram GitHub Release (${{ needs.plan.outputs.release_tag }}})
     needs: [plan, build]
     if: needs.plan.outputs.publish_release == 'true'
     runs-on: ubuntu-latest
@@ -189,7 +189,7 @@ jobs:
 
       - name: Prepare release notes
         env:
-          RELEASE_TAG: ${ needs.plan.outputs.release_tag }
+          RELEASE_TAG: ${{ needs.plan.outputs.release_tag }}
         run: |
           NOTES_FILE=".github/release-notes/${RELEASE_TAG}.md"
           if [ -f "$NOTES_FILE" ]; then
@@ -201,8 +201,8 @@ jobs:
       - name: Create and publish Nanogram GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${ needs.plan.outputs.release_tag }
-          name: Nanogram ${ needs.plan.outputs.release_tag }
+          tag_name: ${{ needs.plan.outputs.release_tag }}
+          name: Nanogram ${{ needs.plan.outputs.release_tag }}
           body_path: release-notes.md
           draft: false
           prerelease: false
